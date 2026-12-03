@@ -8,7 +8,7 @@ Last verified at: 2026-11-24
 ## Current capability
 
 - The prototype `docs/mockups/nudge-next.html`, approved by Aston on 2026-11-24, is in the app and live: three glass buttons (skip, collection, like), add inside the collection, two-step add, six text templates, six avatars. Ranking comes from `src/domain/rank.js`.
-- Branch `card-styles` (draft PR, not merged or deployed): eight text-card styles from `docs/mockups/card-styles.html`, approved by Aston on 2026-12-03: 網點印刷, 票券, 報紙剪報, 路牌, 營養標示, 索引卡, X 外框, Threads 外框, 19 looks in all. `template` is `auto`, a style, or `style.N`; old values map to the nearest style. Auto picks the X or Threads frame from the link, otherwise a style by text length and a hash of the words. Text is sized to fit by measuring (`useFit` in `src/components/Template.jsx`). Cards gain a `source` field (出處). A paste in the Muse format (`src/domain/muse.js`) fills text, author, account, source and link.
+- Card styles (PR #5, merged as da1eec6, deployed by Aston on 2026-12-04 from his Mac, version 7594aea3): eight text-card styles from `docs/mockups/card-styles.html`, approved by Aston on 2026-12-03: 網點印刷, 票券, 報紙剪報, 路牌, 營養標示, 索引卡, X 外框, Threads 外框, 19 looks in all. `template` is `auto`, a style, or `style.N`; old values map to the nearest style. Auto picks the X or Threads frame from the link, otherwise a style by text length and a hash of the words. Text is sized to fit by measuring (`useFit` in `src/components/Template.jsx`). Cards gain a `source` field (出處). A paste in the Muse format (`src/domain/muse.js`) fills text, author, account, source, link and, with `模板：票券／登機證` (or `ticket.1`, or `自動`), the template.
 - Text cards use `card.template` (default `plain`). Only people who may delete can change it later, in the detail page. The old free layout editor is gone: image cards saved with `art` keep their layout; text cards show a template.
 - Glass needs something to transmit: the page takes a light color from the current card (`src/lib/light.js`), and lists run under the header.
 - The 書摘 font (Noto Serif TC, OFL) is self-hosted and loads only when a book card is on screen.
@@ -36,6 +36,8 @@ Last verified at: 2026-11-24
 - Deployed 2026-11-24 from commit 4854543 (version 1432c5d4), branch `ios-top-band`: `.topband` in `src/App.jsx` turns off the iOS 26+ top blur over the header (seen on Aston's iPhone). `./verify` passed; in the built-in browser the band is what the top edge hits. Aston confirmed on the iPhone that the header is clear. The rule comes from developer reports, not Apple documents.
 
 - 2026-12-03, branch `card-styles`, cloud session: `./verify` passed (lint, 24 tests, build; sample cards absent). Every one of the 19 looks rendered on the server with four texts (short, two lines, list, 400 characters) without an error. Not seen in a browser: no browser was available in that session, so fit, line breaks and the look at 320 and 393 px are unchecked.
+
+- Deployed 2026-12-04 by Aston (`npm run deploy`, version 7594aea3, nudge.astonlu.com), from main at da1eec6. `./verify` passed on his Mac (24 tests). The new styles were not yet seen on a phone after the deploy.
 
 ## Known issues / risks
 

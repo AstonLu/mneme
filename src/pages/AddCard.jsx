@@ -78,7 +78,7 @@ export default function AddCard({ onSave, onClose }) {
       const found = linkSource(first.link);
       setError("");
       set({ content: first.content, author: first.author, source: first.source, link: first.link,
-        handle: first.handle || found.handle, ...(found.template && { template: found.template }) });
+        handle: first.handle || found.handle, template: first.template || found.template || "auto" });
       return;
     }
     if (/\s/.test(pasted) || !isWebLink(pasted)) return;
