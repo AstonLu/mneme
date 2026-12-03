@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cleanAvatar } from "../src/domain/avatars.js";
-import { isMuse, parseMuse } from "../src/domain/muse.js";
+import { isMuse, parseMuse, templateFromName } from "../src/domain/muse.js";
 import { FAMILIES, blocks, cleanTemplate, linkSource, rangeOf, styleOf, threadParts, tierOf, toneOf } from "../src/domain/templates.js";
 import { cleanCard } from "../worker/cards.js";
 
@@ -83,7 +83,17 @@ test("a Muse paste fills every field, one card or many", () => {
   assert.ok(isMuse(text));
   assert.ok(!isMuse("只是一句話：沒有鍵"));
   const [a, b] = parseMuse(text);
-  assert.deepEqual(a, { content: "先睡，\n再想。", author: "某人", handle: "ann", source: "某本書", link: "https://x.com/ann/status/1" });
-  assert.deepEqual(b, { content: "慢慢來", author: "林某", handle: "", source: "某雜誌", link: "" });
+  assert.deepEqual(a, { content: "先睡，\n再想。", author: "某人", handle: "ann", source: "某本書", link: "https://x.com/ann/status/1", template: "" });
+  assert.deepEqual(b, { content: "慢慢來", author: "林某", handle: "", source: "某雜誌", link: "", template: "" });
   assert.equal(parseMuse("文字：a\n連結：javascript:alert(1)")[0].link, "");
+});
+
+test("Muse can name the style and look", () => {
+  assert.equal(parseMuse("文字：a\n模板：票券／登機證")[0].template, "ticket.1");
+  const names = { "票券": "ticket", "登機證": "ticket.1", "路牌 / 警示黃": "sign.2", "報紙剪報/專欄": "clip.1", "ticket.2": "ticket.2", "自動": "auto",
+    "索引卡／借書卡": "index.1", "X 外框／深色": "tweet.1", "Threads 外框／亮色": "thread.1", "深色": "", "不存在": "", "票券／不存在": "ticket" };
+  for (const [name, want] of Object.entries(names)) assert.equal(templateFromName(name), want, name);
+  for (const [family, { name, variants }] of Object.entries(FAMILIES)) {
+    variants.forEach((variant, n) => assert.equal(templateFromName(`${name}／${variant}`), `${family}.${n}`));
+  }
 });
