@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nudge 卡片模板提案</title>
+<style>
+/* VOICE playful, personal. IDEA quote cards dressed as real printed things. PICTURE the cards. COLOUR each style its own; neutral stage. TYPE system Chinese sans, monospace for printed details. LAYOUT one row per style with its variants, then the Muse box. */
+:root{color-scheme:light dark;--stage:light-dark(#ecebe8,#17181b);--ink:light-dark(#1c1c1e,#f2f2f7);--quiet:light-dark(#5f5f66,#b3b4ba);--field:light-dark(#fff,#26272b);--focus:#0062cc;--ui:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--k:.72}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--stage);color:var(--ink);font:15px/1.5 var(--ui);padding:18px 0 48px}
+button,textarea,select{font:inherit;color:inherit}
+h1,h2,p{margin:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1{font-size:18px;font-weight:600;text-align:center;padding:0 16px}
+.lead{max-width:720px;margin:6px auto 4px;padding:0 16px;text-align:center;color:var(--quiet);font-size:14px}
+h2{font-size:16px;font-weight:600;margin:26px auto 2px;padding:0 24px;max-width:1000px}
+h2 small{font-weight:400;color:var(--quiet);font-size:13px;margin-left:8px}
+.note{max-width:1000px;margin:0 auto 10px;padding:0 24px;color:var(--quiet);font-size:14px}
+.row{display:flex;gap:18px;overflow-x:auto;padding:4px 24px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+@media (min-width:860px){.row{justify-content:center}}
+.item{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;gap:8px}
+.item .cap{font-size:13px;color:var(--quiet);text-align:center}
+.slot{width:calc(353px*var(--k));height:calc(680px*var(--k));position:relative}
+.scale{position:absolute;left:0;top:0;width:353px;height:680px;transform:scale(var(--k));transform-origin:0 0}
+.muse{max-width:1000px;margin:0 auto;padding:0 24px;display:grid;gap:10px}
+.muse .pickers{display:flex;flex-wrap:wrap;gap:10px 18px}
+.muse label{font-size:14px;color:var(--quiet);display:flex;gap:10px;align-items:center}
+.muse select{min-height:40px;border-radius:12px;border:0;padding:0 12px;background:var(--field)}
+.muse textarea{width:100%;min-height:240px;border:0;border-radius:16px;padding:14px 16px;background:var(--field);font:16px/1.6 ui-monospace,SFMono-Regular,Menlo,"PingFang TC",monospace;resize:vertical}
+.rules{max-width:1000px;margin:6px auto 0;padding:0 24px;font-size:14px;color:var(--quiet)}
+.rules ol{margin:6px 0 0;padding-left:22px}.rules li{margin:3px 0}
+
+/* ---------- Shared card parts ---------- */
+.card{position:absolute;inset:0;border-radius:30px;overflow:hidden;font-family:var(--ui);-webkit-font-smoothing:antialiased;box-shadow:0 0 0 .5px rgba(20,24,32,.08),0 18px 34px -22px rgba(20,24,32,.5)}
+.box{overflow:auto;scrollbar-width:none}
+.box::-webkit-scrollbar{display:none}
+.card .txt{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-align:left;hanging-punctuation:first allow-end}
+.card .txt p{margin:0}
+.card .txt p+p{margin-top:.55em}
+.card .txt.short p,.card .txt.mid p{text-wrap:balance}
+.card .txt.long p,.card .txt.essay p{text-wrap:pretty}
+.card .txt ol{margin:.5em 0 0;padding:0;list-style:none;counter-reset:n}
+.card .txt li{counter-increment:n;display:grid;grid-template-columns:1.4em minmax(0,1fr);text-wrap:pretty}
+.card .txt li+li{margin-top:.45em}
+.card .txt li::before{content:counter(n);font-variant-numeric:tabular-nums;opacity:.55;font-weight:700}
+.card .txt ul{margin:.5em 0 0;padding:0;list-style:none}
+.card .txt ul li{grid-template-columns:1em minmax(0,1fr)}
+.card .txt ul li::before{content:"·";opacity:.55}
+.card .txt em{font-style:normal}
+.card .by{font-size:15px;line-height:1.4}
+.card .by b{display:block;font-weight:700}
+.card .by span{display:block;opacity:.8}
+.card .src{display:inline-flex;align-items:center;min-height:40px;font-size:14px;color:inherit;opacity:.75;text-decoration:none}
+.bars{display:flex;align-items:stretch;gap:2px;height:44px;flex:none}
+.bars i{background:#1c1c1e}
+
+/* 1 riso: two-ink stencil print. The second ink sits slightly off register, as real riso does. */
+.riso{background:#f6f4ee}
+.riso i{position:absolute;mix-blend-mode:multiply;background:radial-gradient(circle,var(--a) 38%,transparent 42%) 0 0/9px 9px}
+.riso i.ghost{opacity:.35;background-image:radial-gradient(circle,var(--b) 30%,transparent 34%);background-size:9px 9px}
+.riso.circle .d1{width:250px;height:250px;right:-84px;top:-74px;border-radius:50%}
+.riso.circle .ghost{width:250px;height:250px;right:-80px;top:-70px;border-radius:50%}
+.riso.band .d1{left:-30px;right:-30px;top:34px;height:132px;transform:rotate(-4deg)}
+.riso.band .ghost{left:-30px;right:-30px;top:38px;height:132px;transform:rotate(-4deg) translateX(4px)}
+.riso.block .d1{width:210px;height:220px;left:-46px;top:150px}
+.riso.block .ghost{width:210px;height:220px;left:-42px;top:153px}
+.riso .box{position:absolute;inset:0;padding:70px 30px 34px;display:flex;flex-direction:column;color:var(--b)}
+.riso.band .box{padding-top:196px}
+.riso .txt{margin:auto 0;font-weight:900;letter-spacing:-.01em}
+.riso .txt.latin{letter-spacing:-.03em}
+.riso .txt.long,.riso .txt.essay{font-weight:600;letter-spacing:0}
+.riso .txt.essay{margin:0}
+.riso .txt em{color:var(--c);text-shadow:-2px 1px 0 color-mix(in srgb,var(--b) 30%,transparent)}
+.riso .foot{margin-top:26px;font-size:15px}
+.riso .foot b{font-weight:700}
+
+/* 2 tickets: a cinema ticket, a boarding pass, a till receipt */
+.ticket .paper{position:absolute;left:18px;right:18px;top:26px;bottom:26px;background:#fbfaf6;border-radius:10px;color:#1c1c1e}
+.ticket .head{position:absolute;left:0;right:0;top:0;height:58px;padding:0 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px dashed #cfcbc2}
+.ticket .head b{font-size:20px;font-weight:800;letter-spacing:.1em}
+.ticket .head span{font-size:14px;color:#6b6b6b;font-variant-numeric:tabular-nums}
+.ticket .box{position:absolute;left:0;right:0;top:58px;bottom:212px;padding:18px 24px;display:flex;flex-direction:column}
+.ticket .txt{margin:auto 0;font-weight:800}
+.ticket .txt.long,.ticket .txt.essay{font-weight:500}
+.ticket .txt em{text-decoration:underline 4px var(--ac);text-underline-offset:.17em;text-decoration-skip-ink:none}
+.ticket .fields{position:absolute;left:24px;right:24px;bottom:132px;height:72px;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;align-content:center;border-top:1px solid #e4e0d6}
+.ticket .fields small{display:block;font-size:12px;color:#8a8a8e;margin-bottom:2px}
+.ticket .fields b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.ticket .cut{position:absolute;left:0;right:0;bottom:120px;border-top:2px dashed #cfcbc2}
+.ticket .cut i{position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.ticket .cut i:first-child{left:-12px}.ticket .cut i:last-child{right:-12px}
+.ticket .stub{position:absolute;left:0;right:0;bottom:0;height:120px;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.ticket .stub .by{font-size:14px;color:#3a3a3c}
+.ticket .stub .kept{font-size:14px;color:#6b6b6b}
+.ticket.boarding .head{background:var(--ac);border:0;border-radius:10px 10px 0 0}
+.ticket.boarding .head span{color:#1c1c1e}
+.ticket .route{position:absolute;left:0;right:0;top:58px;height:86px;padding:0 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px dashed #cfcbc2}
+.ticket .route small{display:block;font-size:12px;color:#8a8a8e}
+.ticket .route b{font-size:26px;font-weight:900}
+.ticket .route svg{width:70px;height:20px}
+.ticket.boarding .box{top:144px}
+.receipt .slip{position:absolute;left:44px;right:44px;top:30px;bottom:30px;background:#fdfdfb;color:#1c1c1e;display:flex;flex-direction:column;padding:34px 22px 30px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+.receipt .rh{text-align:center;font:14px/1.6 var(--mono);color:#333}
+.receipt .rh b{display:block;font-size:19px;font-weight:700;color:#1c1c1e}
+.receipt .dash{flex:none;border-top:2px dashed #b9b9b9;margin:14px 0}
+.receipt .box{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.receipt .txt{margin:auto 0;font-weight:600}
+.receipt .txt.long,.receipt .txt.essay{font-weight:500}
+.receipt .txt em{background:#1c1c1e;color:#fdfdfb;padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.receipt .line{flex:none;display:flex;justify-content:space-between;gap:12px;font:14px/1.7 var(--mono);color:#333}
+.receipt .line span:last-child{text-align:right}
+.receipt .thanks{flex:none;text-align:center;font:14px/1.5 var(--mono);color:#555;margin:12px 0 10px}
+.receipt .bars{justify-content:center;height:38px}
+
+/* 3 clipping: cut from a Chinese newspaper, set vertically */
+.clip .piece{position:absolute;left:24px;right:24px;top:58px;bottom:74px;background:#e8e6df;color:#1a1a1a;padding:18px 20px 16px;display:flex;flex-direction:column;box-shadow:2px 3px 0 rgba(0,0,0,.28);transform:rotate(1.2deg)}
+.clip.column .piece{transform:rotate(-.9deg)}
+.clip .mast{flex:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid #1a1a1a;padding-bottom:6px;font-size:13px;color:#4a4a4a}
+.clip .mast b{font-size:15px;font-weight:800;color:#1a1a1a}
+.clip .box{flex:1 1 0;min-height:0;margin-top:16px;writing-mode:vertical-rl;text-orientation:mixed;overflow-x:auto;overflow-y:hidden}
+.clip .txt{text-align:start}
+.clip .txt em{-webkit-text-emphasis:filled dot;text-emphasis:filled dot;-webkit-text-emphasis-position:right;text-emphasis-position:over right}
+.clip.headline .txt{font-weight:900;letter-spacing:.04em}
+.clip.headline .txt.long,.clip.headline .txt.essay{font-weight:700}
+.clip.column .txt{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif;font-weight:500;letter-spacing:.03em}
+.clip.column .box{border-right:3px solid #1a1a1a;padding-right:12px}
+.clip .foot{flex:none;margin-top:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:#4a4a4a}
+.clip .foot b{font-size:14px;color:#1a1a1a}
+
+/* 4 sign: a station sign, a highway sign, a caution sign */
+.sign .box{position:absolute;left:36px;right:36px;display:flex;flex-direction:column}
+.sign .txt{margin:auto 0;font-weight:800}
+.sign .txt.long,.sign .txt.essay{font-weight:600}
+.sign .sub{margin-top:14px;font-size:15px;color:var(--sub)}
+.sign.station{background:#123a6b;color:#fff}
+.sign.station .box{top:58px;bottom:150px}
+.sign.station .band{position:absolute;left:0;right:0;bottom:0;height:118px;background:#fff;color:#123a6b;display:flex;justify-content:space-between;align-items:center;padding:0 30px 10px;font-size:20px;font-weight:800}
+.sign.station .band span{display:flex;align-items:center;gap:8px}
+.sign.station .band svg{width:26px;height:26px}
+.sign.station .txt em{color:#9cc3ff}
+.sign.road{background:#0f6a3c;color:#fff}
+.sign.road .frame{position:absolute;inset:14px;border:3px solid #fff;border-radius:16px}
+.sign.road .exit{position:absolute;right:36px;top:40px;background:#fff;color:#0f6a3c;border-radius:6px;padding:4px 10px 5px;font-size:15px;font-weight:800}
+.sign.road .top{position:absolute;left:36px;top:36px;width:54px;height:54px}
+.sign.road .box{top:120px;bottom:110px}
+.sign.road .txt em{color:#ffe27a}
+.sign.caution{background:#f2c230;color:#161616}
+.sign.caution .frame{position:absolute;inset:14px;border:3px solid #161616;border-radius:16px}
+.sign.caution .top{position:absolute;left:36px;top:40px;width:56px;height:50px}
+.sign.caution .box{top:120px;bottom:150px}
+.sign.caution .txt em{background:#161616;color:#f2c230;padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sign .hz{position:absolute;left:17px;right:17px;bottom:17px;height:52px;border-radius:0 0 13px 13px;background:repeating-linear-gradient(-45deg,#161616 0 16px,#f2c230 16px 32px)}
+
+/* 5 label: the Taiwanese nutrition panel */
+.label .lab{position:absolute;left:22px;right:22px;top:22px;bottom:22px;border:2px solid #111;background:#fff;color:#111;padding:12px 14px 12px;display:flex;flex-direction:column}
+.label.color .lab{left:30px;right:30px;top:44px;bottom:44px}
+.label .lh{flex:none;font-size:30px;font-weight:900;line-height:1.15;text-align:center;padding-bottom:6px;border-bottom:1px solid #111}
+.label .serv{flex:none;font-size:15px;line-height:1.6;padding:6px 0 8px;border-bottom:8px solid #111}
+.label .serv div{display:flex;justify-content:space-between}
+.label .per{flex:none;font-size:13px;text-align:right;padding:4px 0;border-bottom:1px solid #111}
+.label .box{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:12px 0}
+.label .txt{margin:auto 0;font-weight:700}
+.label .txt.long,.label .txt.essay{font-weight:500}
+.label .txt em{font-weight:900;text-decoration:underline 2px;text-underline-offset:.16em}
+.label .rows{flex:none;border-top:4px solid #111}
+.label .rows div{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:5px 0;border-bottom:1px solid #111}
+.label .rows div:last-child{border-bottom:0}
+.label .rows span{text-align:right}
+
+/* 6 index: an index card or a library card lying on a desk */
+.index .piece{position:absolute;left:22px;right:22px;top:58px;bottom:58px;background:#fefefe;color:#1d2a44;display:flex;flex-direction:column;box-shadow:0 18px 26px -16px rgba(0,0,0,.6);transform:rotate(-.6deg);border-radius:3px}
+.index .ih{flex:none;height:62px;padding:0 20px 10px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #e05a5a;font-size:15px}
+.index .ih span{font-size:14px;color:#7a8396}
+.index .box{flex:1 1 0;min-height:0;padding:0 20px;background:linear-gradient(transparent calc(var(--lh,30px) - 1.5px),#a9c2e3 calc(var(--lh,30px) - 1.5px)) 0 0/100% var(--lh,30px);background-origin:content-box}
+.index .txt{font-weight:500}
+.index .txt.short,.index .txt.mid{font-weight:700}
+.index .txt p+p,.index .txt li+li,.index .txt ol,.index .txt ul{margin-top:0}
+.index .txt em{text-decoration:underline 2px #d24a4a;text-underline-offset:.2em}
+.index .if{flex:none;padding:10px 20px 14px;font-size:14px;color:#55607a;display:flex;justify-content:space-between;gap:10px}
+.index.lib .piece{background:#efe6cf;color:#2b2416;transform:rotate(.7deg)}
+.index.lib table{width:100%;border-collapse:collapse;flex:none}
+.index.lib .meta th,.index.lib .meta td{border-bottom:1px solid #2b2416;padding:8px 20px;text-align:left;font-size:14px;vertical-align:top}
+.index.lib .meta th{width:72px;font-weight:700;border-right:1px solid #2b2416}
+.index.lib .box{background:none;padding:18px 20px;display:flex;flex-direction:column;border-bottom:1px solid #2b2416}
+.index.lib .txt{margin:auto 0}
+.index.lib .txt em{text-decoration:underline 3px #a3322b;text-underline-offset:.18em}
+.index.lib .due th{font-size:13px;font-weight:700;text-align:left;padding:8px 20px 4px;color:#5a5140}
+.index.lib .due td{height:44px;border-top:1px solid #c9bd9f;position:relative}
+.index.lib .stamp{position:absolute;left:20px;top:8px;border:2px solid #6b3fa0;color:#6b3fa0;border-radius:4px;padding:1px 8px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;transform:rotate(-6deg);opacity:.85}
+
+/* 7 xf: a post frame that feels like X, without its marks */
+.xf{background:#e9edf1}
+.xf.dim{background:#000}
+.xf .box{position:absolute;inset:0;padding:22px;display:flex;flex-direction:column}
+.xf .post{margin:auto 0;background:#fff;color:#0f1419;border-radius:16px;padding:18px 18px 4px}
+.xf.dim .post{background:#15202b;color:#f7f9f9}
+.xf .who{display:flex;gap:10px;align-items:center;margin-bottom:12px;line-height:1.25}
+.xf .who i,.th .rail i{border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;font-style:normal}
+.xf .who i{width:42px;height:42px;font:700 17px/1 var(--ui)}
+.xf .who b{display:block;font-size:15.5px;font-weight:700}
+.xf .who span,.xf .meta{color:#536471}
+.xf.dim .who span,.xf.dim .meta{color:#8b98a5}
+.xf .who span{font-size:14.5px}
+.xf .txt{font-weight:400}
+.xf .txt em{font-weight:700}
+.xf .meta{margin-top:14px;font-size:14px;padding-bottom:12px}
+.xf .orig{border-top:1px solid #eff3f4;display:flex}
+.xf.dim .orig{border-color:#38444d}
+.xf .orig .src{color:#1d9bf0;opacity:1;font-size:14.5px}
+
+/* 8 th: a thread frame that feels like Threads, without its marks */
+.th{background:#101010;color:#f3f5f7}
+.th.light{background:#fff;color:#000}
+.th .box{position:absolute;inset:0;padding:30px 22px 16px;display:flex;flex-direction:column}
+.th .txt{margin:auto 0}
+.th .tseg{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px}
+.th .rail{display:flex;flex-direction:column;align-items:center}
+.th .rail i{width:36px;height:36px;font:700 15px/1 var(--ui)}
+.th .rail span{flex:1;width:2px;background:#353535;margin:8px 0 4px;border-radius:1px}
+.th.light .rail span{background:#e2e2e2}
+.th .tb{padding-bottom:18px;min-width:0}
+.th .hd{font:15px/1.3 var(--ui);display:flex;gap:8px;margin:8px 0 5px}
+.th .hd b{font-weight:600}.th .hd span{color:#777}
+.th.light .hd span{color:#999}
+.th .txt em{font-weight:700}
+.th .orig{padding-left:48px}
+.th .orig .src{color:#9a9a9a;opacity:1}
+</style>
+</head>
+<body>
+<h1>Nudge 卡片模板提案，第四版</h1>
+<p class="lead">每種樣式照著一樣真東西的規矩排：報紙直排、車站牌有前後站、營養標示照台灣的格式。字的大小、斷行和重點自動處理，同一種樣式會依句子換變形。</p>
+<div id="styles"></div>
+
+<h2>貼上 Muse 的輸出，直接看結果</h2>
+<div class="muse">
+  <div class="pickers">
+    <label>樣式 <select id="pick" aria-label="樣式"></select></label>
+    <label>變形 <select id="vpick" aria-label="變形"></select></label>
+  </div>
+  <textarea id="input" spellcheck="false" aria-label="Muse 輸入格式"></textarea>
+</div>
+<div class="row" id="live"></div>
+<div class="rules">
+  <b>Muse 輸入格式</b>
+  <ol>
+    <li>每張卡片用一行 <code>---</code> 隔開。</li>
+    <li><code>文字：</code>後面放原文。換行照原文；空一行是新段落；<code>1.</code> 或 <code>-</code> 開頭是條列。Threads 的串文用空行分開每一則。</li>
+    <li>最重要的一段用 <code>**雙星號**</code> 標起來，一張卡最多一處，沒有就不標。</li>
+    <li><code>作者：</code>、<code>帳號：</code>、<code>出處：</code>、<code>連結：</code>都可以留空。不要自己加引號。</li>
+    <li>連結是 X 就用 X 外框，是 Threads 就用 Threads 外框；其他依句子長短挑樣式，再依句子挑變形。</li>
+  </ol>
+</div>
+
+<script>
+{
+// ---------- Sample words ----------
+const X = "https://x.com/example/status/1", TH = "https://www.threads.com/@example/post/1";
+const S = {
+  done: { text: "先完成，再變好。" },
+  rest: { text: "休息也算在路程裡。" },
+  step: { text: "先照亮**下一步**就好。" },
+  jobs: { text: "Stay hungry, stay foolish.", author: "Steve Jobs", source: "Stanford, 2005" },
+  huang: { text: "讀什麼書、找什麼工作都不是重點，重點是你做的事能不能讓你**非常精熟 AI**。", author: "黃仁勳", source: "演講，大意" },
+  two: { text: "你不需要每天都有進步。\n有些日子，沒有放棄就已經很好了。" },
+  claude: { text: "Claude Code 不是工具，是同事。把 context 給足，它就會給你好答案。" },
+  list: { text: "做決定前問三件事：\n1. 這件事一年後還重要嗎？\n2. 最壞的情況我承受得起嗎？\n3. 不做的代價是什麼？" },
+  thread: { text: ["我以前覺得忙代表重要，所以把行事曆填得很滿。",
+    "後來我開始在每件事結束後，只寫一句「這件事改變了什麼」。寫不出來的，下次就不去。",
+    "三個月後，行事曆空了一半，做完的事卻變多了。**原來我缺的不是時間，是選擇的勇氣。**",
+    "如果你今天也很累，先把最不重要的那件事劃掉。"].join("\n\n") },
+};
+const ON = (card, link) => ({ ...card, link, author: "範例作者", handle: "example" });
+
+// key, name, note, variant names, sample per variant
+const FAMILIES = [
+  ["riso", "網點印刷", "雙色孔版印刷。第二色的網點故意偏一點點，像真的印出來；重點字用第二色印。", ["粉紅配藍", "橘配綠", "黃配紫"], [S.jobs, S.two, S.claude]],
+  ["ticket", "票券", "電影票、登機證、收據。欄位都是這張卡真的資料：收藏的日期和時間、作者、出處。", ["電影票", "登機證", "收據"], [S.step, S.two, S.list]],
+  ["clip", "報紙剪報", "照中文報紙直排。頭條用粗黑體，專欄用明體；重點用報紙常見的著重號。", ["頭條", "專欄"], [S.done, S.huang]],
+  ["sign", "路牌", "車站牌把句子當站名，底下是「昨天」和「明天」兩站；公路牌有出口牌；警示牌有斑馬條。", ["車站藍", "公路綠", "警示黃"], [S.rest, S.step, S.done]],
+  ["label", "營養標示", "照台灣包裝上的營養標示格式，作者、出處和收藏日期放在表格裡。", ["白底", "彩色底"], [S.huang, S.list]],
+  ["index", "索引卡", "索引卡的字對齊橫線；借書卡有書名、著者欄和紫色的還書日期章。", ["索引卡", "借書卡"], [S.thread, S.two]],
+  ["xf", "X 外框", "連結是 X 就自動套上。亮色和深色兩種，沒有原站的標誌和假按鈕。", ["亮色", "深色"], [ON(S.claude, X), ON(S.list, X)]],
+  ["th", "Threads 外框", "連結是 Threads 就自動套上。深色和亮色兩種，串文每一則用線連起來。", ["深色", "亮色"], [ON(S.thread, TH), ON(S.two, TH)]],
+];
+const FAM = Object.fromEntries(FAMILIES.map(([k, name, , vars]) => [k, { name, vars }]));
+const MUSE_EXAMPLE = `文字：重要的不是你知道多少，而是你**願意先動手**。
+作者：
+出處：
+連結：
+---
+文字：The best way to predict the future is to invent it.
+作者：Alan Kay
+出處：
+連結：
+---
+文字：慢一點沒有關係，
+記得自己為什麼開始就好。
+作者：範例作者
+帳號：example
+連結：https://www.threads.com/@example/post/2`;
+
+// ---------- Rules: measure, clean, mark up ----------
+const DEEP = [["#1f3d36", "#f2b84b"], ["#23324d", "#ff7a59"], ["#4a2c45", "#f4a6c0"], ["#2e4a5c", "#ffd166"], ["#2c2c30", "#e85d4a"], ["#3d4a2a", "#e9c46a"]];
+const DESK = ["#2f3a36", "#3a2f2b", "#2b3340", "#3b3b3f"];
+const AVATAR = ["#1f3d36", "#23324d", "#4a2c45", "#7a3b2e", "#2e4a5c", "#5b4636"];
+const hash = (s) => [...s].reduce((n, c) => (Math.imul(n, 31) + c.codePointAt(0)) >>> 0, 7);
+const isCJK = (c) => /[⺀-鿿豈-﫿＀-￯　-〿]/.test(c);
+const widthOf = (t) => [...t.replace(/\*\*/g, "")].reduce((n, c) => n + (isCJK(c) ? 1 : c.trim() ? 0.55 : 0.3), 0);
+const latinShare = (t) => { const s = [...t.replace(/\s/g, "")]; return s.length ? s.filter((c) => !isCJK(c)).length / s.length : 0; };
+/** Tier by width: short (≤18), mid (≤60), long (≤160), essay. */
+const tierOf = (w) => (w <= 18 ? "short" : w <= 60 ? "mid" : w <= 160 ? "long" : "essay");
+const unquote = (t) => t.trim().replace(/^[「『“"]([\s\S]*)[」』”"]$/, "$1").trim();
+const autospace = (t) => t.replace(/([⺀-鿿])([A-Za-z0-9])/g, "$1 $2").replace(/([A-Za-z0-9%])([⺀-鿿])/g, "$1 $2");
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const seg = globalThis.Intl?.Segmenter && new Intl.Segmenter("zh-Hant", { granularity: "word" });
+/** Break only between words; keep the last two words together so no line holds one character. */
+function words(t) {
+  if (!seg) return esc(t);
+  const list = [...seg.segment(t)].map((s) => s.segment);
+  if (list.length > 3) { const tail = list.splice(-2).join(""); list.push(`\u0000${tail}\u0001`); }
+  return list.map(esc).join("<wbr>").replace(/\u0000/g, '<span style="white-space:nowrap">').replace(/\u0001/g, "</span>");
+}
+const inline = (t) => autospace(t).split(/(\*\*[^*]+\*\*)/).map((p) => (p.startsWith("**") ? `<em>${words(p.slice(2, -2))}</em>` : words(p))).join("");
+/** Blank line: new paragraph. A single line break stays a line break. "1." or "-": a list. */
+function markup(text) {
+  return unquote(text).split(/\n\s*\n+/).map((block) => {
+    let html = "", list = [], kind = "", para = [];
+    const flushList = () => { if (list.length) html += `<${kind}>${list.map((l) => `<li><span>${inline(l)}</span></li>`).join("")}</${kind}>`; list = []; kind = ""; };
+    const flushPara = () => { if (para.length) html += `<p>${para.map(inline).join("<br>")}</p>`; para = []; };
+    for (const line of block.split("\n").map((l) => l.trim()).filter(Boolean)) {
+      const m = line.match(/^(\d+[.、)]|[-•・])\s*(.+)$/);
+      if (m) { flushPara(); const k = /\d/.test(m[1]) ? "ol" : "ul"; if (kind && kind !== k) flushList(); kind = k; list.push(m[2]); }
+      else { flushList(); para.push(line); }
+    }
+    flushList(); flushPara();
+    return html;
+  }).join("");
+}
+// ---------- Size: the largest size that fits, inside the tier's range ----------
+const RANGE = { short: [28, 58], mid: [21, 34], long: [17, 23], essay: [16.5, 16.5] };
+const POSTRANGE = { short: [22, 30], mid: [18, 22], long: [16, 18], essay: [15.5, 15.5] };
+const leading = (size, latin) => (latin > .6 ? (size >= 36 ? 1.08 : size >= 24 ? 1.18 : 1.42) : (size >= 36 ? 1.28 : size >= 24 ? 1.42 : 1.68));
+function fit(txt, box, [min, max], latin, vertical) {
+  let size = max;
+  const set = (s) => { size = s; txt.style.fontSize = s + "px"; txt.style.lineHeight = leading(s, latin); };
+  const fits = () => (vertical ? box.scrollWidth <= box.clientWidth + 1 : box.scrollHeight <= box.clientHeight + 1);
+  if (min === max) set(min);
+  else {
+    set(max);
+    if (!fits()) {
+      let lo = min, hi = max;
+      for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; set(m); if (fits()) lo = m; else hi = m; }
+      set(Math.floor(lo));
+    }
+  }
+  return size * leading(size, latin);
+}
+
+// ---------- Small decorations ----------
+const rand = (h) => { let r = h || 1; return () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0); };
+function bars(h) { const r = rand(h); let out = ""; for (let i = 0; i < 26; i++) out += `<i style="width:${1 + (r() >>> 8) % 3}px"></i>`; return `<div class="bars" aria-hidden="true">${out}</div>`; }
+function zigzag() {
+  const n = 28, pts = [];
+  for (let i = 0; i <= n; i++) pts.push(`${(i * 100 / n).toFixed(2)}% ${i % 2 ? "9px" : "0px"}`);
+  for (let i = n; i >= 0; i--) pts.push(`${(i * 100 / n).toFixed(2)}% calc(100% - ${i % 2 ? "9px" : "0px"})`);
+  return `polygon(${pts.join(",")})`;
+}
+const LEFT = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M22 13H5M12 5l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const RIGHT = '<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M4 13h17M14 5l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const UPRIGHT = '<svg class="top" viewBox="0 0 54 54" aria-hidden="true"><path d="M14 40 40 14M20 14h20v20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ZH_NUM = (n) => String(n).split("").map((c) => "〇一二三四五六七八九"[c]).join("");
+const ARROW = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 24h30M26 11l13 13-13 13" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const WARN = '<svg class="top" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 45 42H3z" fill="#161616"/><path d="M24 18v12" stroke="#f2c230" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="36" r="2.6" fill="#f2c230"/></svg>';
+const FLY = '<svg viewBox="0 0 70 20" aria-hidden="true"><path d="M2 10h62M56 3l8 7-8 7" fill="none" stroke="#1c1c1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0"/></svg>';
+const TODAY = new Date(2026, 11, 3, 19, 22);
+const pad = (n) => String(n).padStart(2, "0");
+const dots = (d) => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const xDate = (d) => `${d.getHours() < 12 ? "上午" : "下午"} ${d.getHours() % 12 || 12}:${pad(d.getMinutes())} · ${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+const zhDate = (d) => `${ZH_NUM(d.getFullYear())}年${d.getMonth() + 1}月${d.getDate()}日`;
+const WEEK = (d) => "日一二三四五六"[d.getDay()];
+
+// ---------- Picking a style and a variant ----------
+function linkSite(link) {
+  if (!link) return "";
+  let host = "";
+  try { host = new URL(link).hostname.replace(/^www\./, ""); } catch { return ""; }
+  if (host === "x.com" || host === "twitter.com") return "xf";
+  if (host === "threads.com" || host === "threads.net") return "th";
+  return "";
+}
+const POOL = { short: ["riso", "sign", "ticket", "clip"], mid: ["riso", "ticket", "clip", "label", "index", "sign"], long: ["ticket", "clip", "label", "index"], essay: ["clip", "index"] };
+function autoStyle(card) { return linkSite(card.link) || POOL[tierOf(widthOf(card.text))][hash(card.text) % POOL[tierOf(widthOf(card.text))].length]; }
+function autoVariant(card, style) {
+  const tier = tierOf(widthOf(card.text)), n = FAM[style].vars.length;
+  if (tier === "essay" && style === "clip") return 1;
+  if (tier === "essay" && style === "index") return 0;
+  return (hash(card.text) >>> 5) % n;
+}
+
+// ---------- One card ----------
+function render(card, style, v) {
+  const tier = tierOf(widthOf(card.text)), latin = latinShare(card.text), h = hash(card.text);
+  const cls = `txt ${tier}${latin > .6 ? " latin" : ""}`;
+  const body = markup(card.text);
+  const src = card.link ? `<a class="src" href="${esc(card.link)}" target="_blank" rel="noreferrer">查看原文</a>` : "";
+  const by = card.author || card.source ? `<div class="by">${card.author ? `<b>${esc(card.author)}</b>` : ""}${card.source ? `<span>${esc(card.source)}</span>` : ""}</div>` : "";
+  const name = card.author || card.handle || "我";
+  const face = `<i style="background:${AVATAR[hash(name) % AVATAR.length]}">${esc([...name][0].toUpperCase())}</i>`;
+  const d = card.date || TODAY;
+  const no = `<div class="no">No. ${1000 + h % 9000}</div>`;
+  let html = "";
+  if (style === "riso") {
+    const [a, b, c, shape] = [["#ff6fae", "#3255a4", "#ff2f9c", "circle"], ["#ff8a3d", "#14735a", "#ff5a1f", "band"], ["#ffd23f", "#5b3aa8", "#e8457c", "block"]][v];
+    const foot = card.author || card.source ? `<div class="foot">${[card.author && `<b>${esc(card.author)}</b>`, card.source && esc(card.source)].filter(Boolean).join("，")}${src ? `<div>${src}</div>` : ""}</div>` : src ? `<div class="foot">${src}</div>` : "";
+    html = `<div class="card riso ${shape}" style="--a:${a};--b:${b};--c:${c}"><i class="ghost"></i><i class="d1"></i><div class="box"><div class="${cls}">${body}</div>${foot}</div></div>`;
+  } else if (style === "ticket" && v < 2) {
+    const [bg, ac] = DEEP[(h >>> 3) % DEEP.length];
+    const date = `${d.getMonth() + 1}/${pad(d.getDate())}（${WEEK(d)}）`, time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const head = v === 0
+      ? `<div class="head"><b>入場券</b><span>${dots(d)}</span></div>`
+      : `<div class="head"><b>登機證</b><span>${dots(d)}</span></div><div class="route"><div><small>出發</small><b>這裡</b></div>${FLY}<div><small>抵達</small><b>下一步</b></div></div>`;
+    const fields = v === 0 ? [["日期", date], ["場次", time], ["座位", "自由座"], ["票種", "全票"]] : [["日期", date], ["登機", time], ["座位", "靠窗"], ["艙等", "經濟"]];
+    html = `<div class="card ticket ${v ? "boarding" : "movie"}" style="background:${bg};--bg:${bg};--ac:${ac}"><div class="paper">${head}<div class="box"><div class="${cls}">${body}</div></div><div class="fields">${fields.map(([k, val]) => `<div><small>${k}</small><b>${val}</b></div>`).join("")}</div><div class="cut"><i></i><i></i></div><div class="stub"><div>${by || `<div class="kept">副券，請保留</div>`}${src}</div>${bars(h)}</div></div></div>`;
+  } else if (style === "ticket") {
+    const bg = DEEP[(h >>> 3) % DEEP.length][0];
+    const lines = [["日期", `${dots(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`], ...(card.author ? [["作者", card.author]] : []), ...(card.source ? [["出處", card.source]] : []), ["數量", "1 句"]];
+    html = `<div class="card receipt" style="background:${bg}"><div class="slip" style="clip-path:${zigzag()}"><div class="rh"><b>交易明細</b>收藏小票</div><div class="dash"></div><div class="box"><div class="${cls}">${body}</div></div><div class="dash"></div>${lines.map(([k, val]) => `<div class="line"><span>${k}</span><span>${esc(val)}</span></div>`).join("")}<div class="thanks">謝謝光臨</div>${bars(h)}</div></div>`;
+  } else if (style === "clip") {
+    const desk = DESK[h % DESK.length];
+    const mast = v === 0 ? `<div class="mast"><b>Nudge 日報</b><span>${zhDate(d)}</span></div>` : `<div class="mast"><b>今日一句</b><span>星期${WEEK(d)}</span></div>`;
+    const sig = card.author ? `<b>文／${esc(card.author)}</b>` : "<span></span>";
+    html = `<div class="card clip ${v ? "column" : "headline"}" style="background:${desk}"><div class="piece">${mast}<div class="box"><div class="${cls}">${body}</div></div><div class="foot">${sig}<span>${esc(card.source || "")}</span></div></div></div>`;
+  } else if (style === "sign") {
+    const sub = card.author || card.source ? `<div class="sub">${[card.author, card.source].filter(Boolean).map(esc).join("，")}</div>` : "";
+    if (v === 0) {
+      html = `<div class="card sign station"><div class="box"><div class="${cls}">${body}</div>${sub}</div><div class="band"><span>${LEFT}昨天</span><span>明天${RIGHT}</span></div></div>`;
+    } else if (v === 1) {
+      html = `<div class="card sign road" style="--sub:rgba(255,255,255,.8)"><div class="frame"></div>${UPRIGHT}<div class="exit">出口 ${1 + h % 30}</div><div class="box"><div class="${cls}">${body}</div>${sub}</div></div>`;
+    } else {
+      html = `<div class="card sign caution" style="--sub:rgba(0,0,0,.72)"><div class="frame"></div>${WARN}<div class="box"><div class="${cls}">${body}</div>${sub}</div><div class="hz"></div></div>`;
+    }
+  } else if (style === "label") {
+    const bg = v ? ["#ffde59", "#bfe3cf", "#f7c6c7"][h % 3] : "#fff";
+    const rows = [...(card.author ? [["作者", card.author]] : []), ...(card.source ? [["出處", card.source]] : []), ["收藏日期", dots(d)]];
+    html = `<div class="card label ${v ? "color" : "plain"}" style="background:${bg}"><div class="lab"><div class="lh">營養標示</div><div class="serv"><div><span>每一份量</span><span>1 句</span></div><div><span>本包裝含</span><span>1 份</span></div></div><div class="per">每份</div><div class="box"><div class="${cls}">${body}</div></div><div class="rows">${rows.map(([k, val]) => `<div><b>${k}</b><span>${esc(val)}</span></div>`).join("")}${src ? `<div>${src}</div>` : ""}</div></div></div>`;
+  } else if (style === "index") {
+    const desk = DESK[(h >>> 2) % DESK.length];
+    if (v === 0) {
+      html = `<div class="card index" style="background:${desk}"><div class="piece"><div class="ih"><b>${esc(card.author || "今日一句")}</b><span>${d.getMonth() + 1}月${d.getDate()}日</span></div><div class="box ruled"><div class="${cls}">${body}</div></div><div class="if"><span>${esc(card.source || "")}</span>${src}</div></div></div>`;
+    } else {
+      html = `<div class="card index lib" style="background:${desk}"><div class="piece"><table class="meta"><tr><th>著者</th><td>${esc(card.author || "佚名")}</td></tr>${card.source ? `<tr><th>出處</th><td>${esc(card.source)}</td></tr>` : ""}</table><div class="box"><div class="${cls}">${body}</div></div><table class="due"><tr><th>還書日期</th></tr><tr><td><span class="stamp">${dots(d)}</span></td></tr><tr><td></td></tr><tr><td></td></tr></table></div></div>`;
+    }
+  } else if (style === "xf") {
+    html = `<div class="card xf ${v ? "dim" : "light"}"><div class="box"><div class="post"><div class="who">${face}<div><b>${esc(name)}</b>${card.handle ? `<span>@${esc(card.handle)}</span>` : ""}</div></div><div class="${cls}">${body}</div><div class="meta">${xDate(d)}</div>${card.link ? `<div class="orig"><a class="src" href="${esc(card.link)}" target="_blank" rel="noreferrer">原文</a></div>` : ""}</div></div></div>`;
+  } else {
+    const parts = unquote(card.text).split(/\n\s*\n+/).filter((p) => p.trim());
+    const label = card.handle || name;
+    const segs = parts.map((p, i) => `<div class="tseg"><div class="rail">${face}${i < parts.length - 1 ? "<span></span>" : ""}</div><div class="tb"><div class="hd"><b>${esc(label)}</b><span>${d.getMonth() + 1}月${d.getDate()}日</span></div><div class="tp">${markup(p)}</div></div></div>`).join("");
+    html = `<div class="card th ${v ? "light" : "dark"}"><div class="box"><div class="${cls}">${segs}</div>${src ? `<div class="orig">${src}</div>` : ""}</div></div>`;
+  }
+  const el = document.createElement("div");
+  el.className = "scale";
+  el.innerHTML = html;
+  return { el, tier, latin, post: style === "xf" || style === "th" };
+}
+function mount(row, cards, styleChoice, variantChoice) {
+  row.innerHTML = "";
+  for (const card of cards) {
+    const style = styleChoice === "auto" ? autoStyle(card) : styleChoice;
+    const v = card.v ?? (variantChoice === "auto" || variantChoice === undefined ? autoVariant(card, style) : Math.min(+variantChoice, FAM[style].vars.length - 1));
+    const item = document.createElement("div");
+    item.className = "item";
+    const slot = document.createElement("div");
+    slot.className = "slot";
+    const { el, tier, latin, post } = render(card, style, v);
+    slot.append(el);
+    const cap = document.createElement("div");
+    cap.className = "cap";
+    cap.textContent = `${styleChoice === "auto" ? FAM[style].name + "・" : ""}${FAM[style].vars[v]}，${{ short: "短句", mid: "中句", long: "長句", essay: "長文" }[tier]}`;
+    item.append(slot, cap);
+    row.append(item);
+    const box = el.querySelector(".box");
+    const lh = fit(el.querySelector(".txt"), box, (post ? POSTRANGE : RANGE)[tier], latin, style === "clip");
+    if (box.classList.contains("ruled")) box.style.setProperty("--lh", lh + "px");
+  }
+}
+
+// ---------- Muse format ----------
+const KEYS = { 文字: "text", 內容: "text", 作者: "author", 帳號: "handle", 出處: "source", 連結: "link" };
+function parse(source) {
+  return source.split(/^\s*---\s*$/m).map((chunk) => {
+    const card = { text: "" };
+    let key = "text";
+    for (const raw of chunk.split("\n")) {
+      const m = raw.match(/^\s*(文字|內容|作者|帳號|出處|連結)\s*[:：]\s*(.*)$/);
+      if (m) { key = KEYS[m[1]]; card[key] = m[2].trim(); continue; }
+      if (key === "text") card.text += (card.text ? "\n" : "") + raw;
+    }
+    card.text = (card.text || "").trim();
+    const dash = card.text.match(/\n\s*(?:—|——|--)\s*(.+)$/);
+    if (dash && !card.author) { const [a, ...s] = dash[1].split(/[，,]/); card.author = a.trim(); card.source = card.source || s.join("，").trim(); card.text = card.text.slice(0, dash.index).trim(); }
+    if (card.handle) card.handle = card.handle.replace(/^@/, "");
+    if (card.link && !/^https?:\/\//.test(card.link)) card.link = "";
+    return card;
+  }).filter((c) => c.text);
+}
+
+// ---------- Page ----------
+const host = document.getElementById("styles");
+const pick = document.getElementById("pick"), vpick = document.getElementById("vpick");
+const input = document.getElementById("input");
+pick.innerHTML = `<option value="auto">自動挑選</option>` + FAMILIES.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+function fillVariants() {
+  const vars = pick.value === "auto" ? [] : FAM[pick.value].vars;
+  vpick.innerHTML = `<option value="auto">依句子自動換</option>` + vars.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+  vpick.disabled = pick.value === "auto";
+}
+fillVariants();
+input.value = MUSE_EXAMPLE;
+const drawLive = () => mount(document.getElementById("live"), parse(input.value), pick.value, vpick.value);
+function draw() {
+  host.innerHTML = "";
+  FAMILIES.forEach(([key, title, note, vars, samples], i) => {
+    const h = document.createElement("h2");
+    h.innerHTML = `${i + 1} ${esc(title)}<small>${vars.length} 個變形</small>`;
+    const p = document.createElement("p"); p.className = "note"; p.textContent = note;
+    const row = document.createElement("div"); row.className = "row";
+    host.append(h, p, row);
+    mount(row, samples.map((c, v) => ({ ...c, v })), key);
+  });
+  drawLive();
+}
+input.addEventListener("input", drawLive);
+pick.addEventListener("change", () => { fillVariants(); drawLive(); });
+vpick.addEventListener("change", drawLive);
+draw();
+(document.fonts?.ready ?? Promise.resolve()).then(draw);
+}
+</script>
+</body>
+</html>

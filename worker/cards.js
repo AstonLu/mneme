@@ -24,6 +24,6 @@ export function cleanCard(raw, hasImage, now) {
   const tiny = typeof raw.tiny === "string" && raw.tiny.length < 3000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(raw.tiny);
   return {
     content, link: isWebLink(raw.link) ? raw.link.slice(0, 2000) : "", art: cleanArt(raw.art), template: cleanTemplate(raw.template),
-    author: line(raw.author), handle: line(raw.handle), tiny: tiny ? raw.tiny : null, createdAt: now,
+    author: line(raw.author), handle: line(raw.handle), source: line(raw.source), tiny: tiny ? raw.tiny : null, createdAt: now,
   };
 }

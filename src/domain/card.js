@@ -15,6 +15,7 @@ export function normalizeCard(raw) {
     template: cleanTemplate(raw.template),
     author: raw.author || "",
     handle: raw.handle || "",
+    source: raw.source || "",
     tiny: raw.tiny || null,
     likes: raw.likes ?? boostCount ?? 0,
     skips: raw.skips ?? noteCount ?? 0,

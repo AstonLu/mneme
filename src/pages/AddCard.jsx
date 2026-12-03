@@ -5,10 +5,11 @@ import Glass, { Icon } from "../components/Glass";
 import TemplateStrip from "../components/TemplateStrip";
 import View from "../components/View";
 import { isWebLink } from "../domain/card";
+import { isMuse, parseMuse } from "../domain/muse";
 import { linkSource } from "../domain/templates";
 import { readImage } from "../lib/image";
 
-const EMPTY = { id: "new", content: "", link: "", author: "", handle: "", template: "plain", imageUrl: null, tiny: null, blob: null, art: null };
+const EMPTY = { id: "new", content: "", link: "", author: "", handle: "", source: "", template: "auto", imageUrl: null, tiny: null, blob: null, art: null };
 
 /** iPhone: the keyboard covers the page. Keep the tools above it. */
 function useKeyboardHeight() {
@@ -37,16 +38,17 @@ function Row({ icon, label, inputRef, value, onChange, onClear, ...rest }) {
 /** Two steps: write, then choose how it looks. */
 export default function AddCard({ onSave, onClose }) {
   const [draft, setDraft] = useState(EMPTY);
-  const [rows, setRows] = useState({ link: false, author: false });
+  const [rows, setRows] = useState({ link: false, author: false, source: false });
   const [step, setStep] = useState("write"); // write | style | discard
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const text = useRef(null);
   const linkInput = useRef(null);
   const authorInput = useRef(null);
+  const sourceInput = useRef(null);
   const keyboard = useKeyboardHeight();
   const ready = Boolean(draft.imageUrl || draft.content.trim());
-  const card = { ...draft, content: draft.content.trim(), link: draft.link.trim(), author: draft.author.trim() };
+  const card = { ...draft, content: draft.content.trim(), link: draft.link.trim(), author: draft.author.trim(), source: draft.source.trim() };
 
   useEffect(() => () => { if (draft.imageUrl) URL.revokeObjectURL(draft.imageUrl); }, [draft.imageUrl]);
 
@@ -58,7 +60,7 @@ export default function AddCard({ onSave, onClose }) {
   };
   const show = (key) => {
     setRows((r) => ({ ...r, [key]: true }));
-    requestAnimationFrame(() => (key === "link" ? linkInput : authorInput).current?.focus());
+    requestAnimationFrame(() => ({ link: linkInput, author: authorInput, source: sourceInput })[key].current?.focus());
   };
   const hide = (key) => {
     setRows((r) => ({ ...r, [key]: false }));
@@ -66,9 +68,19 @@ export default function AddCard({ onSave, onClose }) {
     text.current.focus();
   };
 
-  // A link pasted alone is the source, not the text.
+  // A card copied from Muse fills every field. A link pasted alone is the source, not the text.
   const onPaste = (e) => {
     const pasted = e.clipboardData.getData("text").trim();
+    if (isMuse(pasted)) {
+      const [first] = parseMuse(pasted);
+      if (!first) return;
+      e.preventDefault();
+      const found = linkSource(first.link);
+      setError("");
+      set({ content: first.content, author: first.author, source: first.source, link: first.link,
+        handle: first.handle || found.handle, ...(found.template && { template: found.template }) });
+      return;
+    }
     if (/\s/.test(pasted) || !isWebLink(pasted)) return;
     e.preventDefault();
     setLink(pasted);
@@ -126,6 +138,9 @@ export default function AddCard({ onSave, onClose }) {
           {(rows.author || draft.author) && (
             <Row icon="person" label="作者" maxLength="80" inputRef={authorInput} value={draft.author} onChange={(author) => set({ author })} onClear={() => hide("author")} />
           )}
+          {(rows.source || draft.source) && (
+            <Row icon="book" label="出處" maxLength="80" inputRef={sourceInput} value={draft.source} onChange={(source) => set({ source })} onClear={() => hide("source")} />
+          )}
           {error && step === "write" && <p className="err" role="alert">{error}</p>}
         </div>
         <div className="tb">
@@ -134,6 +149,7 @@ export default function AddCard({ onSave, onClose }) {
           </label>
           <button type="button" aria-label="連結" aria-pressed={Boolean(rows.link || draft.link)} onClick={() => show("link")}><Icon name="chain" /></button>
           <button type="button" aria-label="作者" aria-pressed={Boolean(rows.author || draft.author)} onClick={() => show("author")}><Icon name="person" /></button>
+          <button type="button" aria-label="出處" aria-pressed={Boolean(rows.source || draft.source)} onClick={() => show("source")}><Icon name="book" /></button>
         </div>
       </View>
       {step === "style" && (
