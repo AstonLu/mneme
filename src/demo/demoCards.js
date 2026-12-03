@@ -17,9 +17,14 @@ export const demoCards = [
   card("lamp", { imageUrl: lamp, content: "看不清全程時，先照亮下一步就好。" }),
   card("ridge", { imageUrl: ridge, content: "休息也算在路程裡。" }),
   card("seed", { imageUrl: seed }),
-  card("short", { template: "lyric", content: "先完成，再變好。" }),
+  card("short", { template: "riso.0", content: "先完成，再變好。" }),
+  card("sign", { template: "sign.0", content: "昨天的事，昨天做完了。" }),
+  card("ticket", { template: "ticket.0", author: "範例作者", content: "今天只要做**一件**對的事。" }),
+  card("label", { template: "label.1", content: "睡飽，是最便宜的補品。" }),
+  card("clip", { template: "clip.0", source: "範例週報", content: "慢慢來，比較快。" }),
+  card("card", { template: "index.1", author: "範例作者", source: "範例書名", content: "讀過的書會忘，但它改變你的那部分會留下來。" }),
   card("medium", { template: "tweet", author: "範例作者", handle: "example", content: "你不需要每天都有進步。\n有些日子，沒有放棄就已經很好了。" }),
-  card("link", { template: "memo", content: "把想做的事寫下來，然後刪到只剩今天做得完的。", link: "https://example.com/" }),
+  card("link", { template: "index.0", content: "把想做的事寫下來，然後刪到只剩今天做得完的。", link: "https://example.com/" }),
   card("long", {
     template: "thread", handle: "example",
     content: [
