@@ -6,7 +6,9 @@ import { demoCards } from "./demoCards";
 const HISTORY = {
   walk: [22, 2, 160, 3], tide: [9, 6, 120, 20], list: [14, 3, 95, 1], lamp: [31, 9, 210, 2], ridge: [3, 11, 80, 12],
   seed: [5, 0, 30, 18], short: [40, 22, 240, 1], medium: [12, 1, 60, 33], link: [1, 0, 6, 5], long: [2, 8, 45, 9],
+  sign: [7, 1, 50, 4], ticket: [11, 2, 70, 6], label: [4, 3, 40, 15], clip: [18, 4, 130, 8], card: [6, 1, 25, 10],
 };
+const NEW = [0, 0, 1, 1];
 
 // In memory only: a reload restores the sample cards. Nothing leaves the browser.
 export function createDemoStore() {
@@ -15,7 +17,7 @@ export function createDemoStore() {
   let people = [{ id: "a", code: "sample", canDelete: false, avatar: "moon" }];
   let avatar = "bean";
   let cards = demoCards.map((c) => {
-    const [likes, skips, added, seen] = HISTORY[c.id.replace("demo-", "")];
+    const [likes, skips, added, seen] = HISTORY[c.id.replace("demo-", "")] || NEW;
     return normalizeCard({ ...c, likes, skips, createdAt: now - added * DAY, lastSeenAt: now - seen * DAY });
   });
   return {
