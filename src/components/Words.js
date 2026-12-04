@@ -1,0 +1,16 @@
+import { Fragment, createElement as h } from "react";
+import { breaks } from "../domain/linebreak.js";
+
+/**
+ * Lines end at punctuation first: a short clause stays whole, a long one breaks only between whole words.
+ * A kept clause holds no <wbr>, because Chromium breaks at one even inside nowrap; its words are
+ * spans, and only `.t-loose` puts a zero-width space between them (templates.css).
+ * Plain JS (no JSX) so tests/words.test.js can render it with node --test.
+ */
+export default function Words({ text }) {
+  return breaks(text).map((c, i) => h(Fragment, { key: i },
+    i > 0 && h("wbr"),
+    c.keep
+      ? h("span", { className: "t-keep" }, c.pieces.map((p, j) => h("span", { key: j, className: "t-pc" }, p)))
+      : c.pieces.map((p, j) => h(Fragment, { key: j }, j > 0 && h("wbr"), p))));
+}
