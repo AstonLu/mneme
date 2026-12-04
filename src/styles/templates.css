@@ -12,6 +12,8 @@
 .t-fit::-webkit-scrollbar{display:none}
 .t-stage .t-txt{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-align:left;hanging-punctuation:first allow-end}
 .t-stage .t-txt p{margin:0}
+.t-stage .t-txt .t-keep{white-space:nowrap}
+.t-stage .t-txt.t-loose .t-keep{white-space:normal}
 .t-stage .t-txt p+p{margin-top:.55em}
 .t-stage .t-txt.t-short p,.t-stage .t-txt.t-mid p{text-wrap:balance}
 .t-stage .t-txt.t-long p,.t-stage .t-txt.t-essay p{text-wrap:pretty}

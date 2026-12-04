@@ -1,21 +1,15 @@
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { breaks } from "../domain/linebreak";
 import { DEEP, DESK, LABEL, blocks, hash, latinShare, leading, rangeOf, styleOf, threadParts, unquote } from "../domain/templates";
 
 const STAGE = 353;
-const segmenter = globalThis.Intl?.Segmenter && new Intl.Segmenter("zh-Hant", { granularity: "word" });
-const OPEN = "「『（《";
 
-/** Breaks only between words, so a Chinese word is never split; the last two words stay together. */
+/** Lines end at punctuation first: a short clause stays whole, a long one breaks only between whole words. */
 function Words({ text }) {
-  if (!segmenter) return text;
-  const list = [...segmenter.segment(text)];
-  const tail = list.length > 3 ? list.splice(-2) : [];
-  const parts = list.map(({ segment, index, isWordLike }, i) => {
-    const gap = i > 0 && (isWordLike || OPEN.includes(segment[0])) && !OPEN.includes(list[i - 1].segment.at(-1));
-    return gap ? <Fragment key={index}><wbr />{segment}</Fragment> : <Fragment key={index}>{segment}</Fragment>;
+  return breaks(text).map((c, i) => {
+    const inner = c.pieces.map((p, j) => <Fragment key={j}>{j > 0 && <wbr />}{p}</Fragment>);
+    return <Fragment key={i}>{i > 0 && <wbr />}{c.keep ? <span className="t-keep">{inner}</span> : inner}</Fragment>;
   });
-  if (tail.length) parts.push(<Fragment key="tail"><wbr /><span style={{ whiteSpace: "nowrap" }}>{tail.map((t) => t.segment).join("")}</span></Fragment>);
-  return parts;
 }
 
 const Line = ({ spans }) => spans.map((s, i) => (s.em ? <em key={i}><Words text={s.text} /></em> : <Words key={i} text={s.text} />));
@@ -265,20 +259,36 @@ function useFit(outer, stage, key, family, tier, latin) {
       if (!txt || !fit) return;
       const vertical = family === "clip";
       const set = (s) => { txt.style.fontSize = `${s}px`; txt.style.lineHeight = leading(s, latin); };
-      const fits = () => (vertical ? fit.scrollWidth <= fit.clientWidth + 1 : fit.scrollHeight <= fit.clientHeight + 1);
-      const id = `${key}|${height}`;
-      let size = sizes.get(id);
-      if (size === undefined) {
-        const [min, max] = rangeOf(family, tier);
-        size = max;
+      const keeps = [...txt.querySelectorAll(".t-keep")];
+      const room = (k) => {
+        const line = k.parentElement.closest("p, li > span");
+        return vertical ? k.offsetHeight <= line.clientHeight + 1 : k.offsetWidth <= line.clientWidth + 1;
+      };
+      const inside = () => (vertical ? fit.scrollWidth <= fit.clientWidth + 1 : fit.scrollHeight <= fit.clientHeight + 1);
+      // A clause kept on one line must not run past the edge.
+      const fits = () => inside() && (txt.classList.contains("t-loose") || keeps.every(room));
+      const search = (min, max) => {
         set(max);
-        if (min !== max && !fits()) {
-          let lo = min, hi = max;
-          for (let i = 0; i < 8; i += 1) { const m = (lo + hi) / 2; set(m); if (fits()) lo = m; else hi = m; }
-          size = Math.floor(lo * 2) / 2;
-        }
-        sizes.set(id, size);
+        if (min === max || fits()) return max;
+        let lo = min, hi = max;
+        for (let i = 0; i < 8; i += 1) { const m = (lo + hi) / 2; set(m); if (fits()) lo = m; else hi = m; }
+        return Math.floor(lo * 2) / 2;
+      };
+      const id = `${key}|${height}`;
+      let found = sizes.get(id);
+      if (found === undefined) {
+        const [min, max] = rangeOf(family, tier);
+        txt.classList.remove("t-loose");
+        let size = search(min, max);
+        set(size);
+        // Still too wide at the smallest type: let long clauses break between words instead.
+        const loose = keeps.length > 0 && !fits();
+        if (loose) { txt.classList.add("t-loose"); size = search(min, max); }
+        found = { size, loose };
+        sizes.set(id, found);
       }
+      const { size, loose } = found;
+      txt.classList.toggle("t-loose", loose);
       set(size);
       fit.style.setProperty("--lh", `${size * leading(size, latin)}px`);
     };

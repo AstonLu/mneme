@@ -9,6 +9,7 @@ Last verified at: 2026-11-24
 
 - The prototype `docs/mockups/nudge-next.html`, approved by Aston on 2026-11-24, is in the app and live: three glass buttons (skip, collection, like), add inside the collection, two-step add, six text templates, six avatars. Ranking comes from `src/domain/rank.js`.
 - Card styles (PR #5, merged as da1eec6, deployed by Aston on 2026-12-04 from his Mac, version 7594aea3): eight text-card styles from `docs/mockups/card-styles.html`, approved by Aston on 2026-12-03: 網點印刷, 票券, 報紙剪報, 路牌, 營養標示, 索引卡, X 外框, Threads 外框, 19 looks in all. `template` is `auto`, a style, or `style.N`; old values map to the nearest style. Auto picks the X or Threads frame from the link, otherwise a style by text length and a hash of the words. Text is sized to fit by measuring (`useFit` in `src/components/Template.jsx`). Cards gain a `source` field (出處). A paste in the Muse format (`src/domain/muse.js`) fills text, author, account, source, link and, with `模板：票券／登機證` (or `ticket.1`, or `自動`), the template.
+- Line breaks (branch `line-breaks`, draft PR): Chinese lines end at punctuation first. `src/domain/linebreak.js` cuts text into clauses after each mark; a clause up to 12 characters wide stays on one line (`.t-keep`, nowrap), and `useFit` shrinks the type until each one fits. A longer clause breaks only where BudouX (zh-hant model) and `Intl.Segmenter` both see a word boundary; lone characters join a neighbour (的 the word before, 把 the word after). If a kept clause still overflows at the smallest size, the card switches to `.t-loose` and every clause may break between words. BudouX adds about 30 KB gzip to the main script.
 - Text cards use `card.template` (default `plain`). Only people who may delete can change it later, in the detail page. The old free layout editor is gone: image cards saved with `art` keep their layout; text cards show a template.
 - Glass needs something to transmit: the page takes a light color from the current card (`src/lib/light.js`), and lists run under the header.
 - The 書摘 font (Noto Serif TC, OFL) is self-hosted and loads only when a book card is on screen.
@@ -38,6 +39,8 @@ Last verified at: 2026-11-24
 - 2026-12-03, branch `card-styles`, cloud session: `./verify` passed (lint, 24 tests, build; sample cards absent). Every one of the 19 looks rendered on the server with four texts (short, two lines, list, 400 characters) without an error. Not seen in a browser: no browser was available in that session, so fit, line breaks and the look at 320 and 393 px are unchecked.
 
 - Deployed 2026-12-04 by Aston (`npm run deploy`, version 7594aea3, nudge.astonlu.com), from main at da1eec6. `./verify` passed on his Mac (24 tests). The new styles were not yet seen on a phone after the deploy.
+- Deployed again 2026-12-04 by Aston (version 528c41f3) with the Muse `模板` field (PR #6), 25 tests.
+- 2026-12-04, branch `line-breaks`, cloud session: `./verify` passed (28 tests). Not seen in a browser: none was available in that session.
 
 ## Known issues / risks
 
