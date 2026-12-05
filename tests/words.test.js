@@ -26,3 +26,9 @@ test("a long clause still breaks between whole words, and clauses are joined by 
 test("Latin text is left to the browser", () => {
   assert.equal(html("Stay hungry, stay foolish."), "Stay hungry, <wbr/>stay foolish.");
 });
+
+test("a long clause after a Chinese mark gets <br class=\"t-nl\"> after the <wbr>", () => {
+  const out = html("把想做的事寫下來，然後刪到只剩今天做得完的。");
+  assert.ok(out.includes('事寫下來，</span></span><wbr/><br class="t-nl"/>然後<wbr/>'), out);
+  assert.equal(html("看不清全程時，先照亮下一步就好。").includes("<br"), false);
+});
