@@ -1,24 +1,8 @@
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
-import { breaks } from "../domain/linebreak";
+import Words from "./Words.js";
 import { DEEP, DESK, LABEL, blocks, hash, latinShare, leading, rangeOf, styleOf, threadParts, unquote } from "../domain/templates";
 
 const STAGE = 353;
-
-/**
- * Lines end at punctuation first: a short clause stays whole, a long one breaks only between whole words.
- * A kept clause holds no <wbr>, because Chromium breaks at one even inside nowrap; its words are
- * spans, and only `.t-loose` puts a zero-width space between them (templates.css).
- */
-function Words({ text }) {
-  return breaks(text).map((c, i) => (
-    <Fragment key={i}>
-      {i > 0 && <wbr />}
-      {c.keep
-        ? <span className="t-keep">{c.pieces.map((p, j) => <span key={j} className="t-pc">{p}</span>)}</span>
-        : c.pieces.map((p, j) => <Fragment key={j}>{j > 0 && <wbr />}{p}</Fragment>)}
-    </Fragment>
-  ));
-}
 
 const Line = ({ spans }) => spans.map((s, i) => (s.em ? <em key={i}><Words text={s.text} /></em> : <Words key={i} text={s.text} />));
 
