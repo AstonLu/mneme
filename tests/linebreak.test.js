@@ -28,3 +28,7 @@ test("Latin text keeps its own spaces, and a decimal point is not a clause end",
   assert.deepEqual(clauses("版本 3.5 上線了！"), ["版本 3.5 上線了！"]);
   assert.equal(breaks("Stay hungry, stay foolish.")[0].keep, false);
 });
+
+test("a lone character before a mark stays with the word before it", () => {
+  assert.deepEqual(breaks("看不清全程時，先照亮下一步就好。")[0].pieces, ["看不清全程時，"]);
+});
