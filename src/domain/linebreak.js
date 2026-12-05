@@ -91,17 +91,23 @@ export function pieces(clause) {
 const cache = new Map();
 
 /**
- * The clauses of a span of text, each `{ text, keep, pieces }`. `keep` means
- * the clause stays on one line; otherwise it may break between its pieces.
+ * The clauses of a span of text, each `{ text, keep, fresh, pieces }`. `keep`
+ * means the clause stays on one line; otherwise it may break between its
+ * pieces. `fresh` means a long clause that starts a new line (short and mid
+ * cards only, see templates.css).
  * Latin text keeps its own spaces and is left to the browser.
  */
 export function breaks(text) {
   let found = cache.get(text);
   if (found) return found;
-  found = clauses(text).map((c) => {
+  found = clauses(text).map((c, i, all) => {
     const cjk = /\p{Script=Han}/u.test(c);
-    if (!cjk) return { text: c, keep: false, pieces: [c] };
-    return { text: c, keep: widthOf(c.trim()) <= KEEP, pieces: pieces(c) };
+    if (!cjk) return { text: c, keep: false, fresh: false, pieces: [c] };
+    const keep = widthOf(c.trim()) <= KEEP;
+    // A long clause after a Chinese mark starts its own line, so its first word cannot join the line before.
+    const last = i > 0 ? all[i - 1].trimEnd().at(-1) : "";
+    const fresh = !keep && CLOSE.includes(last) && !ascii(last);
+    return { text: c, keep, fresh, pieces: pieces(c) };
   });
   if (cache.size > 500) cache.clear();
   cache.set(text, found);

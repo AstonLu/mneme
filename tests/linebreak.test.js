@@ -32,3 +32,11 @@ test("Latin text keeps its own spaces, and a decimal point is not a clause end",
 test("a lone character before a mark stays with the word before it", () => {
   assert.deepEqual(breaks("看不清全程時，先照亮下一步就好。")[0].pieces, ["看不清全程時，"]);
 });
+
+test("a long clause after a Chinese mark starts its own line; a kept one and Latin text do not", () => {
+  const fresh = (text) => breaks(text).map((c) => c.fresh);
+  assert.deepEqual(fresh("把想做的事寫下來，然後刪到只剩今天做得完的。"), [false, true]);
+  assert.deepEqual(fresh("看不清全程時，先照亮下一步就好。"), [false, false]);
+  assert.deepEqual(fresh("人類最酷的超能力，不是永遠做對的選擇，而是把選錯的路走成獨一無二的風景。"), [false, false, true]);
+  assert.deepEqual(fresh("Stay hungry, stay foolish."), [false, false]);
+});
