@@ -11,6 +11,9 @@ import { widthOf } from "./templates.js";
  * boundary (BudouX and the browser's own segmenter), so a word like 超能力 or
  * 每一份 is never split, and lone characters such as 的 or 把 stay with their
  * neighbour.
+ *
+ * Only a clause that still overflows at the smallest type opens up (`.t-open`),
+ * so one long clause does not make every other clause break too.
  */
 
 const segmenter = globalThis.Intl?.Segmenter && new Intl.Segmenter("zh-Hant", { granularity: "word" });
@@ -69,8 +72,11 @@ export function pieces(clause) {
   const merged = [];
   for (let i = 0; i < out.length; i += 1) {
     const p = out[i];
-    if ([...p.trim()].length === 1 && /\p{Script=Han}/u.test(p)) {
-      if (TRAIL.includes(p.trim()) && merged.length) { merged[merged.length - 1] += p; continue; }
+    const core = [...p].filter((c) => c.trim() && !CLOSE.includes(c) && !OPEN.includes(c)).join("");
+    if ([...core].length === 1 && /\p{Script=Han}/u.test(core)) {
+      // 的 and a character that closes the clause (時，) belong to the word before.
+      const back = TRAIL.includes(core) || CLOSE.includes(p.trim().at(-1));
+      if (back && merged.length) { merged[merged.length - 1] += p; continue; }
       if (i + 1 < out.length) { out[i + 1] = p + out[i + 1]; continue; }
       if (merged.length) { merged[merged.length - 1] += p; continue; }
     }

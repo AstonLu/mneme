@@ -258,7 +258,7 @@ function useFit(outer, stage, key, family, tier, latin) {
       };
       const inside = () => (vertical ? fit.scrollWidth <= fit.clientWidth + 1 : fit.scrollHeight <= fit.clientHeight + 1);
       // A clause kept on one line must not run past the edge.
-      const fits = () => inside() && (txt.classList.contains("t-loose") || keeps.every(room));
+      const fits = () => inside() && keeps.every((k) => k.classList.contains("t-open") || room(k));
       const search = (min, max) => {
         set(max);
         if (min === max || fits()) return max;
@@ -270,17 +270,21 @@ function useFit(outer, stage, key, family, tier, latin) {
       let found = sizes.get(id);
       if (found === undefined) {
         const [min, max] = rangeOf(family, tier);
-        txt.classList.remove("t-loose");
+        for (const k of keeps) k.classList.remove("t-open");
         let size = search(min, max);
         set(size);
-        // Still too wide at the smallest type: let long clauses break between words instead.
-        const loose = keeps.length > 0 && !fits();
-        if (loose) { txt.classList.add("t-loose"); size = search(min, max); }
-        found = { size, loose };
+        const open = [];
+        if (!fits()) {
+          // Still too long at the smallest type: open only the clauses that run past the edge.
+          set(min);
+          keeps.forEach((k, i) => { if (!room(k)) { k.classList.add("t-open"); open.push(i); } });
+          if (open.length) size = search(min, max);
+        }
+        found = { size, open };
         sizes.set(id, found);
       }
-      const { size, loose } = found;
-      txt.classList.toggle("t-loose", loose);
+      const { size, open } = found;
+      keeps.forEach((k, i) => k.classList.toggle("t-open", open.includes(i)));
       set(size);
       fit.style.setProperty("--lh", `${size * leading(size, latin)}px`);
     };

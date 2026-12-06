@@ -4,7 +4,7 @@ import { breaks } from "../domain/linebreak.js";
 /**
  * Lines end at punctuation first: a short clause stays whole, a long one breaks only between whole words.
  * A kept clause holds no <wbr>, because Chromium breaks at one even inside nowrap; its words are
- * spans, and only `.t-loose` puts a zero-width space between them (templates.css).
+ * spans, and only a clause opened by the fit (`.t-open`) gets a zero-width space between them (templates.css).
  * Plain JS (no JSX) so tests/words.test.js can render it with node --test.
  */
 export default function Words({ text }) {
