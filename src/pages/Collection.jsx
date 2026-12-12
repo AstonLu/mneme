@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Avatar from "../components/Avatar";
 import { Thumb } from "../components/CardFace";
-import Glass, { Icon, MarkButton } from "../components/Glass";
+import Glass, { Icon, MarkButton, SwapIcon } from "../components/Glass";
+import Notice from "../components/Notice";
 import View from "../components/View";
 import { seenCount, sortCards } from "../domain/rank";
 import { formatDay, formatRatio } from "../lib/format";
@@ -28,11 +29,17 @@ function Bar({ card, most }) {
 
 const describe = (card) => `${card.content || "圖片卡片"}，喜歡率 ${formatRatio(card)}，滑到 ${seenCount(card)} 次，加入 ${formatDay(card.createdAt)}`;
 
-export default function Collection({ cards, me, getPeople, inert, onAdd, onTemplate, onAvatar, onDelete, onSignOut, onClose }) {
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ms = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+
+export default function Collection({ cards, me, getPeople, inert, onAdd, onTemplate, onAvatar, onDelete, onDrop, onSignOut, onClose }) {
   const [sort, setSort] = useState({ key: "ratio", ascending: false });
   const [menu, setMenu] = useState(false);
   const [account, setAccount] = useState(false);
   const [openId, setOpenId] = useState(null);
+  const [leavingId, setLeavingId] = useState(null);
+  const grid = useRef(null);
+  const before = useRef(null); // tile positions just before a card is dropped
   const menuRef = useRef(null);
   const sorter = useRef(null);
   const title = useRef(null);
@@ -41,6 +48,30 @@ export default function Collection({ cards, me, getPeople, inert, onAdd, onTempl
   const order = sort.ascending ? "由低到高" : "由高到低";
 
   useEffect(() => { if (menu) menuRef.current.querySelector('[aria-checked="true"]').focus(); }, [menu]);
+
+  // The deleted tile fades out first; then the others close the gap. The empty state comes last.
+  const removeTile = (card) => {
+    setOpenId(null);
+    setLeavingId(card.id);
+    setTimeout(() => {
+      before.current = new Map([...grid.current.children].map((tile) => [tile.dataset.id, tile.getBoundingClientRect()]));
+      setLeavingId(null);
+      onDrop(card);
+    }, ms("--motion-fast"));
+  };
+  useLayoutEffect(() => {
+    const was = before.current;
+    before.current = null;
+    if (!was || calm()) return;
+    for (const tile of grid.current.children) {
+      const a = was.get(tile.dataset.id);
+      if (!a) continue;
+      const b = tile.getBoundingClientRect();
+      if (a.left === b.left && a.top === b.top) continue;
+      tile.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: "none" }],
+        { duration: ms("--motion-slow"), easing: "cubic-bezier(.22,1,.36,1)" });
+    }
+  }, [cards]);
 
   const closeMenu = () => { setMenu(false); sorter.current.focus(); };
   const choose = (change) => { setSort((s) => ({ ...s, ...change })); closeMenu(); };
@@ -53,7 +84,7 @@ export default function Collection({ cards, me, getPeople, inert, onAdd, onTempl
           <Glass icon="add" label="新增" className="round" onClick={onAdd} />
           <button ref={sorter} type="button" className="glass pill" aria-haspopup="menu" aria-expanded={menu}
             aria-label={`排序：${SORTS[sort.key][0]}，${order}`} onClick={(e) => { e.stopPropagation(); setMenu((m) => !m); }}>
-            <Icon name={SORTS[sort.key][1]} /><Icon name={sort.ascending ? "up" : "down"} />
+            <SwapIcon name={SORTS[sort.key][1]} /><Icon name="down" className={sort.ascending ? "turn up" : "turn"} />
           </button>
           <button type="button" className="avatarbtn" aria-label={`帳號 ${me.code}`} onClick={() => setAccount(true)}><Avatar code={me.code} avatar={me.avatar} /></button>
         </div>
@@ -68,10 +99,10 @@ export default function Collection({ cards, me, getPeople, inert, onAdd, onTempl
           </div>
         )}
         <div className="body" onScroll={(e) => { title.current.style.opacity = Math.max(0, 1 - e.currentTarget.scrollTop / 28); }}>
-          {cards.length === 0 && <p>還沒有卡片</p>}
-          <div className="grid">
+          {cards.length === 0 && <Notice title="還沒有卡片" />}
+          <div ref={grid} className="grid">
             {sortCards(cards, sort.key, sort.ascending).map((card) => (
-              <button key={card.id} type="button" className="tile" aria-label={describe(card)} onClick={() => setOpenId(card.id)}>
+              <button key={card.id} data-id={card.id} type="button" className={card.id === leavingId ? "tile out" : "tile"} aria-label={describe(card)} onClick={() => setOpenId(card.id)}>
                 <Thumb card={card} />
                 <Bar card={card} most={most} />
               </button>
@@ -83,7 +114,7 @@ export default function Collection({ cards, me, getPeople, inert, onAdd, onTempl
       {account && <Account me={me} onAvatar={onAvatar} getPeople={getPeople} onSignOut={onSignOut} onClose={() => setAccount(false)} />}
       {opened && (
         <Detail card={opened} canDelete={me.canDelete} onTemplate={(template) => onTemplate(opened, template)} onClose={() => setOpenId(null)}
-          onDelete={async () => { await onDelete(opened); setOpenId(null); }} />
+          onDelete={() => onDelete(opened)} onDeleted={() => removeTile(opened)} />
       )}
     </>
   );

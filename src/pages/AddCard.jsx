@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CardFace } from "../components/CardFace";
+import StateButton from "../components/StateButton";
+import { pause } from "../lib/hold";
 import Confirm from "../components/Confirm";
 import Glass, { Icon } from "../components/Glass";
 import TemplateStrip from "../components/TemplateStrip";
@@ -36,11 +38,11 @@ function Row({ icon, label, inputRef, value, onChange, onClear, ...rest }) {
 }
 
 /** Two steps: write, then choose how it looks. */
-export default function AddCard({ onSave, onClose }) {
+export default function AddCard({ onSave, onDone, onClose }) {
   const [draft, setDraft] = useState(EMPTY);
   const [rows, setRows] = useState({ link: false, author: false, source: false });
   const [step, setStep] = useState("write"); // write | style | discard
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState("idle"); // idle | busy | done
   const [error, setError] = useState("");
   const text = useRef(null);
   const linkInput = useRef(null);
@@ -104,15 +106,19 @@ export default function AddCard({ onSave, onClose }) {
     setStep("style");
   };
   const save = async () => {
-    setSaving(true);
+    setSaving("busy");
     setError("");
     try {
       await onSave({ ...card, template: card.imageUrl ? null : card.template });
     } catch (err) {
       console.error(err);
       setError("儲存失敗，內容還在，請再試一次");
-      setSaving(false);
+      setSaving("idle");
+      return;
     }
+    setSaving("done");
+    await pause();
+    onDone();
   };
   const cancel = () => (ready || draft.link ? setStep("discard") : onClose());
 
@@ -153,10 +159,10 @@ export default function AddCard({ onSave, onClose }) {
         </div>
       </View>
       {step === "style" && (
-        <View label="選模板" onClose={saving ? undefined : () => setStep("write")}>
+        <View label="選模板" onClose={saving !== "idle" ? undefined : () => setStep("write")}>
           <div className="head fixed">
-            <Glass icon="back" label="返回" className="round first" disabled={saving} onClick={() => setStep("write")} />
-            <button type="button" className="act" data-focus disabled={saving} onClick={save}>{saving ? "儲存中" : "加入"}</button>
+            <Glass icon="back" label="返回" className="round first" disabled={saving !== "idle"} onClick={() => setStep("write")} />
+            <StateButton className="act" data-focus state={saving} idle="加入" busy="加入中" done="已加入" onClick={save} />
           </div>
           <div className="style">
             <div className="prev"><CardFace card={card} still /></div>

@@ -40,7 +40,7 @@ export default function Deck({ session, status, onSwipe, onRetry, onOpenAll, onO
 
   let notice = null;
   if (status === "loading") notice = <Notice title="載入中" />;
-  else if (status === "error") notice = <Notice title="卡片讀取失敗" detail="請檢查網路" action="重試" onAction={onRetry} />;
+  else if (status === "error") notice = <Notice title="讀取失敗，請檢查網路" action="重試" onAction={onRetry} />;
   else if (!top) notice = <Notice title="還沒有卡片" action="新增第一張" onAction={onOpenAdd} />;
 
   return (

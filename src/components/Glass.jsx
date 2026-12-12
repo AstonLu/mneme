@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 const ICONS = {
   add: <path d="M12 5v14M5 12h14" />,
   no: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
@@ -18,10 +20,34 @@ const ICONS = {
   down: <path d="M12 5v14M6.5 13.5L12 19l5.5-5.5" />,
   next: <path d="M5 12h14M13 6l6 6-6 6" />,
   up: <path d="M12 19V5M6.5 10.5L12 5l5.5 5.5" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
 };
 
-export function Icon({ name }) {
-  return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>;
+export function Icon({ name, className = "" }) {
+  return <svg className={`icon ${className}`} viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>;
+}
+
+/** Icons of unrelated shape: the old one shrinks and fades out while the new one grows in. */
+export function SwapIcon({ name }) {
+  const [seen, setSeen] = useState(name);
+  const [prev, setPrev] = useState(null);
+  const [moved, setMoved] = useState(false);
+  if (seen !== name) {
+    setSeen(name);
+    setPrev(seen);
+    setMoved(true);
+  }
+  useEffect(() => {
+    if (prev === null) return undefined;
+    const timer = setTimeout(() => setPrev(null), 140);
+    return () => clearTimeout(timer);
+  }, [prev]);
+  return (
+    <span className="swap">
+      {prev && <Icon key={`was-${prev}`} name={prev} className="gone" />}
+      <Icon key={name} name={name} className={moved ? "new" : ""} />
+    </span>
+  );
 }
 
 /** Give `label` to an icon-only button, or children to a pill. */
