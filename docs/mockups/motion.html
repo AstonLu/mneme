@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nudge 微互動</title>
+<style>
+/* Motion tokens: CraftOS motion draft 2026-12-12 */
+:root{--motion-press:100ms;--motion-fast:140ms;--motion-base:220ms;--motion-slow:320ms;--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--spring-snap:cubic-bezier(.34,1.56,.64,1);
+  --stage:#e6e7ea;--ink:#1c1c1e;--quiet:#5f5f66;--bg:#f6f5f4;--focus:#0062cc;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 16px;overflow-x:hidden}
+button,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+button:disabled{cursor:default}
+p,h2{margin:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.switches{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;flex:none}
+.switches button{min-height:44px;padding:0 14px;border-radius:22px;color:var(--quiet)}
+.switches [aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600}
+.fit{flex:none;position:relative}
+.frame{position:absolute;left:0;top:0;width:405px;height:864px;padding:6px;border-radius:61px;background:#0b0b0c;box-shadow:0 0 0 .5px #8b8d92,0 0 0 2px #c9cbd0,0 30px 60px -24px rgba(0,0,0,.5);transform-origin:0 0}
+.screen{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);isolation:isolate;--safe:34px;font-size:17px}
+.status{position:absolute;z-index:60;inset:0 0 auto;height:59px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:6px 32px 0 50px;font-weight:600;pointer-events:none}
+.status b{position:absolute;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:19px;background:#000}
+.home{position:absolute;z-index:70;left:50%;bottom:8px;width:139px;height:5px;margin-left:-69.5px;border-radius:3px;background:var(--ink);pointer-events:none}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Deck */
+.page{position:absolute;inset:59px 0 0;overflow:hidden;isolation:isolate;--r:0;--l:0}
+.light{position:absolute;inset:0;z-index:-1;transition:background var(--motion-slow)}
+.deck{position:absolute;inset:40px 20px calc(var(--safe) + 98px);isolation:isolate}
+.card{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:#fff;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform;box-shadow:0 0 0 .5px rgba(20,24,32,.08),0 18px 34px -22px rgba(20,24,32,.5)}
+.card.under{z-index:1}.card.top{z-index:2}.card.leaving{z-index:3;pointer-events:none}
+.face{position:absolute;inset:0;display:grid;place-items:center;padding:30px 28px}
+.face p{font-size:26px;font-weight:600;line-height:1.55;text-wrap:pretty}
+/* Swipe label: solid, because the card is content and glass never sits on content */
+.tag{position:absolute;top:18px;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 0 0 .5px rgba(20,24,32,.12),0 6px 14px -8px rgba(20,24,32,.4);font-size:16px;font-weight:600;opacity:0;pointer-events:none;transform:scale(.92);transition:transform var(--motion-fast) var(--ease-out)}
+.tag .icon{width:19px;height:19px;stroke-width:1.9}
+.tag.r{left:18px;color:#a8300c}.tag.l{right:18px;color:#3d4a63}
+.tag.r path{fill:#a8300c;fill-opacity:0;transition:fill-opacity var(--motion-fast)}
+.tag.locked{transform:scale(1)}
+.tag.r.locked path{fill-opacity:1}
+.edge{position:absolute;z-index:8;top:0;bottom:0;width:20%;pointer-events:none}
+.er{right:0;opacity:var(--r);background:radial-gradient(ellipse at 100% 45%,rgba(255,143,92,.8),rgba(255,143,92,0) 70%)}
+.el{left:0;opacity:var(--l);background:radial-gradient(ellipse at 0 45%,rgba(94,112,150,.6),rgba(94,112,150,0) 70%)}
+.row3{position:absolute;z-index:10;left:0;right:0;bottom:calc(var(--safe) + 4px);height:68px;display:flex;align-items:center;justify-content:center;gap:38px;pointer-events:none}
+.row3>*{pointer-events:auto}
+.big{width:68px;height:68px}.big .icon{width:30px;height:30px;stroke-width:1.9}
+.yes{color:color-mix(in srgb,#c23a10 calc(var(--r)*100%),#1c1c1e)}.yes path{fill:#c23a10;fill-opacity:var(--r)}
+.yes{transform:scale(calc(1 + var(--r)*.18 - var(--l)*.1));opacity:calc(1 - var(--l)*.45)}
+.no{transform:scale(calc(1 + var(--l)*.18 - var(--r)*.1));opacity:calc(1 - var(--r)*.45)}
+.mk{width:56px;height:56px}
+.mk svg{width:30px;height:30px;overflow:visible}
+.row3 button:active:not(:disabled){scale:.93}
+
+/* Glass: CraftOS B recipe material, on floating controls only */
+.glass{position:relative;border-radius:50%;display:grid;place-items:center;color:var(--ink);isolation:isolate;overflow:hidden;
+  background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.025)),rgba(235,241,248,.15);
+  -webkit-backdrop-filter:blur(18px) saturate(175%) brightness(1.05) contrast(1.03);backdrop-filter:blur(18px) saturate(175%) brightness(1.05) contrast(1.03);
+  border:.5px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.76),inset 0 0 0 .5px rgba(255,255,255,.2),0 0 0 .5px rgba(60,60,67,.1),0 14px 30px -18px rgba(20,24,32,.46)}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 42%)}
+/* Over a scrolling list the same glass is denser, so the icon stays readable over any thumbnail */
+.view .glass{background:linear-gradient(155deg,rgba(255,255,255,.5),rgba(255,255,255,.3)),rgba(235,241,248,.3)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.view .glass{background:rgba(255,255,255,.84)}}
+.glass:disabled{opacity:.45}
+
+/* Views */
+.view{position:absolute;z-index:20;inset:59px 0 0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(var(--bg),var(--wash,#efe7e1) 40px,var(--bg) 240px)}
+.view.in{animation:rise var(--motion-base) var(--ease-out)}
+.view.out{animation:drop var(--motion-fast) var(--ease-in) forwards}
+@keyframes rise{from{transform:translateY(24px);opacity:.6}}
+@keyframes drop{to{transform:translateY(24px);opacity:0}}
+.head{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;align-items:center;justify-content:flex-end;gap:12px;height:64px;padding:8px 20px 12px}
+.head h2{font-size:26px;line-height:44px;margin-right:auto}
+.head .first{margin-right:auto}
+.round{width:44px;height:44px}
+.pill{display:flex;gap:6px;border-radius:22px;padding:0 15px;height:44px;align-items:center}
+.pill .icon{width:19px;height:19px}
+.body{flex:1;min-height:0;overflow-y:auto;padding:68px 20px calc(var(--safe) + 84px);scrollbar-width:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.tile{display:block;width:100%;text-align:left;border-radius:18px}
+.thumb{height:188px;border-radius:18px;overflow:hidden;padding:16px 14px;font-size:15px;font-weight:600;line-height:1.5;box-shadow:0 0 0 .5px rgba(20,24,32,.1)}
+.bar{display:block;height:6px;margin:9px 4px 0;border-radius:3px;background:rgba(118,118,128,.14)}
+.bar i{display:block;height:100%;border-radius:3px;background:#d9693f}
+.menu{position:absolute;z-index:5;top:60px;right:20px;width:216px;border-radius:22px;padding:6px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 18px 40px -14px rgba(20,24,32,.45)}
+.menu button{display:flex;gap:12px;align-items:center;width:100%;min-height:44px;padding:0 14px;border-radius:16px;font-size:16px}
+.menu [aria-checked=true]{font-weight:600;background:rgba(118,118,128,.12)}
+.menu hr{border:0;border-top:.5px solid rgba(60,60,67,.2);margin:6px 8px}
+.prev{position:relative;width:230px;aspect-ratio:353/607;margin:0 auto 18px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 .5px rgba(20,24,32,.1),0 18px 32px -22px rgba(20,24,32,.5)}
+.prev .face p{font-size:18px}
+.danger{color:#8c1d18}
+
+/* Icon swap. Unrelated shapes: scale + fade. The arrow is one shape that turns. */
+.swap{position:relative;width:19px;height:19px;display:grid}
+.swap>svg{grid-area:1/1}
+.swap .gone{animation:iconOut var(--motion-fast) var(--ease-in) forwards}
+.swap .new{animation:iconIn var(--motion-base) var(--ease-out)}
+@keyframes iconOut{to{opacity:0;transform:scale(.5)}}
+@keyframes iconIn{from{opacity:0;transform:scale(.5)}}
+.turn{transition:transform var(--motion-base) var(--ease-out)}
+.turn.up{transform:rotate(180deg)}
+
+/* Button that holds its own state: fixed width, text and icon swap together */
+.state{position:relative;display:grid;overflow:hidden}
+.state>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.state .icon{width:18px;height:18px;stroke-width:2.2}
+.state .gone{animation:stateOut var(--motion-fast) var(--ease-in) forwards}
+.state .new{animation:stateIn var(--motion-base) var(--ease-out)}
+@keyframes stateOut{to{opacity:0;transform:translateY(-10px)}}
+@keyframes stateIn{from{opacity:0;transform:translateY(10px)}}
+.act{height:44px;min-width:104px;padding:0 18px;border-radius:22px;background:var(--ink);color:#fff;font-weight:600}
+.act:disabled{background:var(--ink)}
+.dots{display:inline-flex;gap:3px}.dots i{width:4px;height:4px;border-radius:2px;background:currentColor;animation:dot 900ms infinite}
+.dots i:nth-child(2){animation-delay:150ms}.dots i:nth-child(3){animation-delay:300ms}
+@keyframes dot{50%{opacity:.25}}
+
+/* Confirm sheet */
+.scrim{position:absolute;z-index:30;inset:0;background:rgba(0,0,0,.3);animation:fade var(--motion-base) var(--ease-out)}
+.scrim.out{animation:fadeOut var(--motion-fast) var(--ease-in) forwards}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:26px 20px calc(var(--safe) + 12px);display:grid;gap:10px;animation:rise var(--motion-base) var(--ease-out)}
+.scrim.out .sheet{animation:drop var(--motion-fast) var(--ease-in) forwards}
+.sheet p{font-size:17px;font-weight:600;text-align:center;margin-bottom:8px}
+.sheet button{min-height:50px;border-radius:25px;background:rgba(118,118,128,.12);font-weight:600}
+.sheet .go{background:#b3261e;color:#fff}
+@keyframes fade{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+
+/* Empty state: enters only after the last item has left */
+.notice{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:0 32px calc(var(--safe) + 90px)}
+.notice.in{animation:emptyIn var(--motion-base) var(--ease-out) both}
+.notice-title{font-size:20px;font-weight:600}
+.btn{min-height:50px;padding:0 26px;border-radius:25px;background:var(--ink);color:#fff;font-weight:600}
+@keyframes emptyIn{from{opacity:0;transform:translateY(12px)}}
+
+/* Toast: above the three buttons, never covering them */
+.toasts{position:absolute;z-index:50;left:0;right:0;bottom:calc(var(--safe) + 86px);display:grid;justify-items:center;pointer-events:none}
+.toast{grid-area:1/1;display:flex;align-items:center;gap:14px;min-height:44px;padding:0 8px 0 18px;border-radius:22px;background:#1c1c1e;color:#fff;font-weight:600;font-size:16px;pointer-events:auto;animation:toastIn var(--motion-base) var(--ease-out)}
+.toast:not(:has(button)){padding-right:18px}
+.toast button{min-height:36px;padding:0 12px;border-radius:18px;color:#9fd0ff}
+.toast.out{animation:toastOut var(--motion-fast) var(--ease-in) forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(6px)}}
+
+/* Reduced motion: no movement; state changes stay, as short fades */
+.calm *,.calm *::before{transition-property:opacity,fill-opacity,background!important}
+.calm .view.in,.calm .sheet,.calm .notice.in,.calm .toast,.calm .state .new,.calm .swap .new{animation:fade var(--motion-base) linear}
+.calm .view.out,.calm .scrim.out .sheet,.calm .toast.out,.calm .state .gone,.calm .swap .gone{animation:fadeOut var(--motion-fast) linear forwards}
+.calm .yes,.calm .no{transform:none}.calm .tag{transform:none}.calm .turn{transition:none}.calm .row3 button:active{scale:1}
+.calm .dots i{animation:none}
+</style>
+</head>
+<body>
+<div class="switches" role="group" aria-label="模擬設定">
+  <button id="calm" aria-pressed="false">減少動態</button>
+  <button id="fail" aria-pressed="false">下一次滑卡存檔失敗</button>
+  <button id="reset">重來</button>
+</div>
+<div class="fit"><div class="frame"><div class="screen" id="screen">
+  <div class="status" aria-hidden="true">9:41<b></b><span></span></div>
+  <main class="page" id="page">
+    <div class="light" id="light"></div>
+    <div class="deck" id="deck"></div>
+    <div class="edge er"></div><div class="edge el"></div>
+    <div class="row3">
+      <button class="glass big no" id="no" aria-label="略過"></button>
+      <button class="glass mk" id="open" aria-label="收藏"></button>
+      <button class="glass big yes" id="yes" aria-label="多看到"></button>
+    </div>
+  </main>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="home"></div>
+</div></div></div>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const PATHS = {
+  no: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  yes: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+  add: '<path d="M12 5v14M5 12h14"/>', back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+  trash: '<path d="M5 7.5h14M10 7.5V5h4v2.5M7 7.5l.8 11.5h8.4L17 7.5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', down: '<path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/>',
+  half: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2z" fill="currentColor"/><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+  eye: '<path d="M3 12s3.2-5.5 9-5.5S21 12 21 12s-3.2 5.5-9 5.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.4"/>',
+  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+};
+const icon = (k, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${PATHS[k]}</svg>`;
+const MARK = '<svg viewBox="162 152 700 700" aria-hidden="true"><rect x="249" y="217" width="424" height="565" rx="76" fill="#7fe3b6" transform="rotate(-8 410 750)"/><rect x="290" y="210" width="414" height="552" rx="75" fill="#fff" fill-opacity=".85" stroke="#06615c" stroke-width="44" transform="rotate(13 410 750)"/></svg>';
+const screen = $("#screen"), page = $("#page"), deckEl = $("#deck"), fit = $(".fit"), frame = $(".frame");
+const media = matchMedia("(prefers-reduced-motion: reduce)");
+const calm = () => screen.classList.contains("calm");
+const ms = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+const wait = (t) => new Promise((r) => setTimeout(r, t));
+$("#no").innerHTML = icon("no"); $("#yes").innerHTML = icon("yes"); $("#open").innerHTML = MARK;
+
+const PAIRS = [["#f0b68b", "#a3b6ee"], ["#abd6bb", "#f0d488"], ["#cbb0ea", "#f2aea8"], ["#9bd0e0", "#dcc0f0"], ["#f2c6a0", "#b8d8c0"]];
+const SEED = ["把想做的事寫下來，然後刪到只剩今天做得完的。", "看不清全程時，先照亮下一步就好。", "人生的每一份經歷，都是禮物。", "慢慢來，比較快。", "休息也是計畫的一部分。"];
+let cards, turn, failNext = false, nextId;
+const reset = () => {
+  cards = SEED.map((text, i) => ({ id: i, text, likes: [22, 9, 14, 31, 3][i], skips: [2, 6, 3, 9, 11][i], added: i, pair: PAIRS[i % PAIRS.length] }));
+  nextId = cards.length; turn = 0;
+  document.querySelectorAll(".view,.scrim").forEach((n) => n.remove());
+  page.inert = false; renderDeck();
+};
+const tint = (c) => `radial-gradient(at 15% 10%,${c.pair[0]},transparent 70%),radial-gradient(at 88% 90%,${c.pair[1]},transparent 70%),#fff`;
+const faceOf = (c) => `<div class="face" style="background:${tint(c)}"><p>${c.text}</p></div>`;
+
+/* Toast: 4 s, 6 s when it offers 復原. Entry 220 ms, exit 140 ms. */
+function toast(text, undo) {
+  const box = $("#toasts");
+  box.querySelectorAll(".toast:not(.out)").forEach(leaveToast);
+  const t = el(`<div class="toast"><span>${text}</span>${undo ? "<button>復原</button>" : ""}</div>`);
+  box.append(t);
+  if (undo) $("button", t).onclick = () => { undo(); leaveToast(t); };
+  t.timer = setTimeout(() => leaveToast(t), undo ? 6000 : 4000);
+}
+function leaveToast(t) { clearTimeout(t.timer); t.classList.add("out"); setTimeout(() => t.remove(), ms("--motion-fast")); }
+
+/* Deck */
+const order = () => cards.length ? [cards[turn % cards.length], cards.length > 1 ? cards[(turn + 1) % cards.length] : null] : [null, null];
+const stacked = (p) => `translateY(${28 * (1 - p)}px) scale(${0.94 + 0.06 * p})`;
+function signal(q) { page.style.setProperty("--r", Math.max(q, 0)); page.style.setProperty("--l", Math.max(-q, 0)); }
+function renderDeck(entering) {
+  [...deckEl.querySelectorAll(".card:not(.leaving)")].forEach((n) => n.remove());
+  $(".notice", page)?.remove();
+  const [top, under] = order();
+  $("#no").disabled = $("#yes").disabled = !top;
+  if (!top) {
+    const n = el('<div class="notice"><p class="notice-title">還沒有卡片</p><button class="btn">新增第一張</button></div>');
+    if (entering) n.classList.add("in");
+    $("button", n).onclick = openAdd;
+    deckEl.before(n);
+    $("#light").style.background = "var(--bg)";
+    return;
+  }
+  $("#light").style.background = `linear-gradient(var(--bg),transparent 76px),${tint(top).replace("#fff", "#f1ece8")}`;
+  if (under) { const u = cardNode(under, "under"); u.style.transform = stacked(0); deckEl.append(u); }
+  const t = cardNode(top, "top"); deckEl.append(t);
+  if (entering && !calm()) t.animate([{ opacity: 0, transform: "translateY(16px) scale(.97)" }, { opacity: 1, transform: "none" }], { duration: ms("--motion-base"), easing: "cubic-bezier(.22,1,.36,1)" });
+  else if (entering) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms("--motion-base") });
+}
+function cardNode(c, role) {
+  const n = el(`<div class="card ${role}">${faceOf(c)}<span class="tag r">${icon("yes")}多看到</span><span class="tag l">${icon("no")}略過</span></div>`);
+  if (role === "top") drag(n);
+  return n;
+}
+let topFly = null;
+function drag(n) {
+  const d = { pid: null, sx: 0, sy: 0, x: 0, locked: false, samples: [], left: false };
+  const scale = () => screen.getBoundingClientRect().width / 393;
+  const width = () => n.clientWidth;
+  const LOCK = 0.28; // release here or later commits; the label locks at the same point
+  const paint = () => {
+    const p = Math.min(Math.abs(d.x) / (width() * LOCK), 1);
+    n.style.transform = `translateX(${d.x}px) rotate(${calm() ? 0 : (d.x / width()) * 10}deg)`;
+    const tagR = $(".tag.r", n), tagL = $(".tag.l", n);
+    tagR.style.opacity = d.x > 0 ? p : 0; tagL.style.opacity = d.x < 0 ? p : 0;
+    tagR.classList.toggle("locked", d.x > 0 && p >= 1); tagL.classList.toggle("locked", d.x < 0 && p >= 1);
+    signal(Math.sign(d.x) * p);
+    const u = $(".card.under", deckEl); if (u) u.style.transform = stacked(p);
+  };
+  const fly = (sign, v = 0) => {
+    if (d.left) return; d.left = true; d.pid = null;
+    n.classList.replace("top", "leaving");
+    const to = sign * width() * 1.35;
+    const t = calm() ? 120 : Math.max(160, Math.min(320, Math.abs(to - d.x) / Math.max(Math.abs(v), 1.2)));
+    n.animate(calm() ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: n.style.transform || "none" }, { transform: `translateX(${to}px) rotate(${sign * 14}deg)` }], { duration: t, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" });
+    setTimeout(() => n.remove(), t);
+    signal(0);
+    const btn = sign > 0 ? $("#yes") : $("#no");
+    if (!calm()) btn.animate([{ scale: 1 }, { scale: 1.2 }, { scale: 1 }], { duration: 300, easing: "ease-out" });
+    const card = cards[turn % cards.length];
+    sign > 0 ? card.likes++ : card.skips++;
+    turn++;
+    // The next card is already under; it rises to the top.
+    const u = $(".card.under", deckEl);
+    if (u) { u.classList.replace("under", "top"); u.style.transition = calm() ? "" : "transform 180ms cubic-bezier(.22,1,.36,1)"; u.style.transform = stacked(1); drag(u); const [, next] = order(); if (next && cards.length > 2) { const m = cardNode(next, "under"); m.style.transform = stacked(0); deckEl.prepend(m); } }
+    else renderDeck();
+    const [top] = order(); if (top) $("#light").style.background = `linear-gradient(var(--bg),transparent 76px),${tint(top).replace("#fff", "#f1ece8")}`;
+    if (failNext) { failNext = false; $("#fail").setAttribute("aria-pressed", "false"); setTimeout(() => toast("上一次滑卡沒有存到"), 500); }
+  };
+  topFly = fly;
+  n.addEventListener("pointerdown", (e) => {
+    if (d.pid !== null || d.left || e.button) return;
+    Object.assign(d, { pid: e.pointerId, sx: e.clientX, sy: e.clientY, locked: false, samples: [[e.timeStamp, 0]] });
+    n.style.transition = "none";
+  });
+  n.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== d.pid) return;
+    const dx = (e.clientX - d.sx) / scale(), dy = (e.clientY - d.sy) / scale();
+    if (!d.locked) { if (Math.hypot(dx, dy) < 8) return; if (Math.abs(dx) < Math.abs(dy)) { d.pid = null; return; } d.locked = true; try { n.setPointerCapture(d.pid); } catch {} }
+    d.samples = [...d.samples.filter(([t]) => e.timeStamp - t < 100), [e.timeStamp, dx]];
+    d.x = dx; paint();
+  });
+  const end = (e) => {
+    if (e.pointerId !== d.pid) return; d.pid = null; if (!d.locked) return;
+    const [t0, x0] = d.samples.find(([t]) => e.timeStamp - t < 100) ?? [e.timeStamp, d.x];
+    const v = (d.x - x0) / Math.max(e.timeStamp - t0, 1);
+    const flick = Math.abs(v) > 0.5 && Math.abs(d.x) > 24 && Math.sign(v) === Math.sign(d.x);
+    if (e.type === "pointerup" && (Math.abs(d.x) > width() * LOCK || flick)) { fly(Math.sign(d.x), v); return; }
+    const from = n.style.transform; d.x = 0; paint();
+    // Below the threshold: back with the gesture spring.
+    if (!calm()) n.animate([{ transform: from }, { transform: "none" }], { duration: ms("--motion-slow"), easing: "cubic-bezier(.34,1.56,.64,1)" });
+  };
+  n.addEventListener("pointerup", end); n.addEventListener("pointercancel", end);
+}
+$("#no").onclick = () => topFly?.(-1);
+$("#yes").onclick = () => topFly?.(1);
+addEventListener("keydown", (e) => { if (page.inert) return; if (e.key === "ArrowLeft") topFly?.(-1); if (e.key === "ArrowRight") topFly?.(1); });
+
+/* Views */
+function openView(html, wash) {
+  const v = el(`<section class="view in" role="dialog" tabindex="-1">${html}</section>`);
+  if (wash) v.style.setProperty("--wash", wash);
+  screen.insertBefore(v, $("#toasts"));
+  page.inert = true;
+  v.focus({ preventScroll: true });
+  return v;
+}
+function closeView(v) {
+  return new Promise((done) => {
+    v.classList.replace("in", "out");
+    setTimeout(() => { v.remove(); page.inert = Boolean($(".view")); const top = [...document.querySelectorAll(".view")].pop(); if (top) top.inert = false; done(); }, ms("--motion-fast"));
+  });
+}
+
+/* Collection */
+const SORTS = { ratio: ["喜歡率", "half"], likes: ["喜歡數量", "yes"], seen: ["累積次數", "eye"], added: ["加入時間", "clock"] };
+let sort = { key: "ratio", up: false };
+let coll = null;
+const ratio = (c) => c.likes / Math.max(1, c.likes + c.skips);
+const sorted = () => { const f = { ratio, likes: (c) => c.likes, seen: (c) => c.likes + c.skips, added: (c) => -c.added }[sort.key]; return [...cards].sort((a, b) => (f(b) - f(a)) * (sort.up ? -1 : 1)); };
+function openCollection() {
+  coll = openView(`<div class="head"><h2>收藏</h2>
+      <button class="glass round" data-add aria-label="新增">${icon("add")}</button>
+      <button class="glass pill" data-sort aria-haspopup="menu" aria-expanded="false"><span class="swap">${icon(SORTS[sort.key][1], "key")}</span><span class="swap">${icon("down", "turn" + (sort.up ? " up" : ""))}</span></button>
+    </div><div class="body"><div class="grid"></div></div>
+    <div class="row3"><button class="glass mk" data-close aria-label="回到滑卡">${MARK}</button></div>`);
+  coll.setAttribute("aria-label", "收藏");
+  $("[data-close]", coll).onclick = () => closeView(coll);
+  $("[data-add]", coll).onclick = openAdd;
+  $("[data-sort]", coll).onclick = (e) => { e.stopPropagation(); toggleMenu(); };
+  coll.onclick = () => $(".menu", coll)?.remove();
+  labelSort(); fillGrid();
+}
+function labelSort() { $("[data-sort]", coll).setAttribute("aria-label", `排序：${SORTS[sort.key][0]}，${sort.up ? "由低到高" : "由高到低"}`); }
+function fillGrid() {
+  const grid = $(".grid", coll), body = $(".body", coll);
+  grid.innerHTML = "";
+  $(".notice", body)?.remove();
+  if (!cards.length) { body.append(el('<div class="notice"><p class="notice-title">還沒有卡片</p></div>')); return; }
+  const most = Math.max(...cards.map((c) => c.likes + c.skips));
+  for (const c of sorted()) {
+    const t = el(`<button class="tile" data-id="${c.id}" aria-label="${c.text}"><div class="thumb" style="background:${tint(c)}">${c.text}</div><span class="bar"><i style="width:${Math.max(8, ((c.likes + c.skips) / most) * 100)}%"></i></span></button>`);
+    t.onclick = () => openDetail(c);
+    grid.append(t);
+  }
+}
+function toggleMenu() {
+  const old = $(".menu", coll); if (old) { old.remove(); return; }
+  const m = el(`<div class="menu" role="menu">${Object.entries(SORTS).map(([k, [t, i]]) => `<button role="menuitemradio" aria-checked="${k === sort.key}" data-k="${k}">${icon(i)}${t}</button>`).join("")}<hr>
+    <button role="menuitemradio" aria-checked="${!sort.up}" data-up="0">${icon("down")}由高到低</button><button role="menuitemradio" aria-checked="${sort.up}" data-up="1">${icon("down", "up turn")}由低到高</button></div>`);
+  m.onclick = (e) => { e.stopPropagation(); const b = e.target.closest("button"); if (!b) return; choose(b.dataset.k ? { key: b.dataset.k } : { up: b.dataset.up === "1" }); m.remove(); };
+  $(".head", coll).after(m);
+  $('[aria-checked="true"]', m).focus();
+}
+function choose(change) {
+  const before = { ...sort }; Object.assign(sort, change);
+  const pill = $("[data-sort]", coll);
+  if (sort.key !== before.key) {
+    // Unrelated shapes: the old icon shrinks and fades, the new one grows in.
+    const box = pill.firstElementChild, old = box.firstElementChild;
+    old.classList.add("gone"); setTimeout(() => old.remove(), ms("--motion-fast"));
+    box.append(el(icon(SORTS[sort.key][1], "key new")));
+  }
+  // Same arrow, other way: it turns.
+  $(".turn", pill).classList.toggle("up", sort.up);
+  labelSort(); fillGrid();
+}
+
+/* Detail, confirm, and the item that leaves */
+function openDetail(c) {
+  coll.inert = true;
+  const v = openView(`<div class="head"><button class="glass round first" data-back aria-label="回到收藏">${icon("back")}</button>
+    <button class="glass round danger" data-del aria-label="刪除">${icon("trash")}</button></div>
+    <div class="body"><div class="prev">${faceOf(c)}</div></div>`);
+  v.setAttribute("aria-label", "卡片紀錄");
+  $("[data-back]", v).onclick = () => closeView(v);
+  $("[data-del]", v).onclick = () => confirmDelete(v, c);
+}
+/** A button that changes state in place: label and icon swap together, width stays. */
+function setState(btn, html) {
+  const now = btn.querySelector("span:not(.gone)");
+  if (now) { now.classList.add("gone"); setTimeout(() => now.remove(), ms("--motion-fast")); }
+  btn.append(el(`<span class="new">${html}</span>`));
+}
+const BUSY = (t) => `${t}<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>`;
+function confirmDelete(detail, c) {
+  detail.inert = true;
+  const s = el(`<div class="scrim" role="alertdialog" aria-label="刪除後無法復原"><div class="sheet"><p>刪除後無法復原</p>
+    <button class="go state" data-go><span>刪除這張卡</span></button><button data-keep>保留</button></div></div>`);
+  screen.insertBefore(s, $("#toasts"));
+  const close = () => { s.classList.add("out"); setTimeout(() => s.remove(), ms("--motion-fast")); detail.inert = false; };
+  s.onclick = (e) => { if (e.target === s) close(); };
+  $("[data-keep]", s).onclick = close;
+  $("[data-keep]", s).focus();
+  $("[data-go]", s).onclick = async (e) => {
+    const btn = e.currentTarget; if (btn.disabled) return;
+    btn.disabled = true; $("[data-keep]", s).disabled = true; btn.setAttribute("aria-live", "polite");
+    setState(btn, BUSY("刪除中"));
+    await wait(800); // the server
+    setState(btn, `${icon("check")}已刪除`);
+    await wait(600);
+    close();
+    await closeView(detail);
+    removeTile(c);
+  };
+}
+/** Fade the tile out, then let the others close the gap. The empty state waits until both are done. */
+async function removeTile(c) {
+  const grid = $(".grid", coll), tile = $(`[data-id="${c.id}"]`, grid);
+  const before = new Map([...grid.children].map((t) => [t, t.getBoundingClientRect()]));
+  cards = cards.filter((x) => x.id !== c.id);
+  turn = cards.length ? turn % cards.length : 0;
+  renderDeck();
+  tile.animate(calm() ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.94)" }], { duration: ms("--motion-fast"), easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+  await wait(ms("--motion-fast"));
+  tile.remove();
+  if (!calm()) {
+    const k = screen.getBoundingClientRect().width / 393;
+    for (const t of grid.children) {
+      const a = before.get(t), b = t.getBoundingClientRect();
+      const dx = (a.left - b.left) / k, dy = (a.top - b.top) / k;
+      if (dx || dy) t.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: ms("--motion-slow"), easing: "cubic-bezier(.22,1,.36,1)" });
+    }
+  }
+  if (!cards.length) {
+    const n = el('<div class="notice in"><p class="notice-title">還沒有卡片</p></div>');
+    $(".body", coll).append(n);
+    renderDeck(true);
+  }
+}
+
+/* Add: the button holds the result, so no toast repeats it */
+function openAdd() {
+  $(".menu")?.remove();
+  if (coll?.isConnected) coll.inert = true;
+  const pair = PAIRS[nextId % PAIRS.length];
+  const draft = { id: nextId, text: "先做最小的一步。", likes: 0, skips: 0, added: -nextId, pair };
+  const v = openView(`<div class="head"><button class="glass round first" data-back aria-label="返回">${icon("back")}</button>
+    <button class="act state" data-save><span>加入</span></button></div>
+    <div class="body"><div class="prev">${faceOf(draft)}</div></div>`);
+  v.setAttribute("aria-label", "選模板");
+  $("[data-back]", v).onclick = async () => { await closeView(v); if (coll?.isConnected) coll.inert = false; };
+  $("[data-save]", v).onclick = async (e) => {
+    const btn = e.currentTarget; if (btn.disabled) return;
+    btn.disabled = true; $("[data-back]", v).disabled = true; btn.setAttribute("aria-live", "polite");
+    setState(btn, BUSY("加入中"));
+    await wait(800);
+    setState(btn, `${icon("check")}已加入`);
+    await wait(600);
+    nextId++;
+    const wasEmpty = !cards.length;
+    cards.unshift(draft); turn = 0;
+    const stack = [...document.querySelectorAll(".view")];
+    // Empty deck: the notice leaves first, then the card enters.
+    const notice = $(".notice", page);
+    if (notice && !calm()) notice.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-8px)" }], { duration: ms("--motion-fast"), easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    await Promise.all(stack.map(closeView));
+    coll = null;
+    renderDeck(true);
+  };
+}
+$("#open").onclick = openCollection;
+
+/* Stage */
+const setCalm = (on) => { screen.classList.toggle("calm", on); $("#calm").setAttribute("aria-pressed", on); };
+setCalm(media.matches);
+$("#calm").onclick = () => setCalm(!calm());
+$("#fail").onclick = () => { failNext = !failNext; $("#fail").setAttribute("aria-pressed", failNext); };
+$("#reset").onclick = reset;
+const size = () => {
+  const s = Math.max(.4, Math.min(1, (innerHeight - fit.offsetTop - 14) / 872, (document.documentElement.clientWidth - 32) / 421));
+  frame.style.transform = `translate(${8 * s}px,4px) scale(${s})`;
+  fit.style.width = `${421 * s}px`; fit.style.height = `${872 * s}px`;
+};
+addEventListener("resize", size); size();
+reset();
+})();
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ function Moment({ icon, time }) {
   return <div><Icon name={icon} /><span>{time ? formatDay(time) : "–"}</span></div>;
 }
 
-export default function Detail({ card, canDelete, onTemplate, onDelete, onClose }) {
+export default function Detail({ card, canDelete, onTemplate, onDelete, onDeleted, onClose }) {
   const [asking, setAsking] = useState(false);
   const times = seenCount(card);
   const most = Math.max(card.likes, card.skips, 1);
@@ -60,7 +60,7 @@ export default function Detail({ card, canDelete, onTemplate, onDelete, onClose 
         </div>
       </View>
       {asking && (
-        <Confirm title="刪除後無法復原" action="刪除這張卡" keep="保留" onConfirm={onDelete} onClose={() => setAsking(false)} />
+        <Confirm title="刪除後無法復原" action="刪除這張卡" busy="刪除中" done="已刪除" keep="保留" onConfirm={onDelete} onDone={onDeleted} onClose={() => setAsking(false)} />
       )}
     </>
   );

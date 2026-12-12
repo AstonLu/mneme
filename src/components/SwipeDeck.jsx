@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { CardFace } from "./CardFace";
+import { Icon } from "./Glass";
 
 const EDGE = 24; // Safari owns the screen edge for back and forward
+const LOCK = 0.28; // share of the card width: let go past it and the card leaves
 const stacked = (p) => `translateY(${28 * (1 - p)}px) scale(${0.94 + 0.06 * p})`;
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -44,6 +46,8 @@ function SwipeCard({ entry, card, role, handle, nodeRef, peek, onLeave, onGone, 
   const node = useRef(null);
   const drag = useRef({ pid: null, sx: 0, sy: 0, x: 0, locked: false, samples: [], left: false });
   const wasUnder = useRef(role === "under");
+  const tagR = useRef(null);
+  const tagL = useRef(null);
 
   useLayoutEffect(() => {
     if (role === "under") {
@@ -87,8 +91,14 @@ function SwipeCard({ entry, card, role, handle, nodeRef, peek, onLeave, onGone, 
   const paint = () => {
     const { x } = drag.current;
     const width = node.current.clientWidth;
-    const p = Math.min(Math.abs(x) / (width * 0.35), 1);
+    const p = Math.min(Math.abs(x) / (width * LOCK), 1);
     node.current.style.transform = `translateX(${x}px) rotate(${calm() ? 0 : (x / width) * 10}deg)`;
+    // The label fades in with the drag and locks where a release would commit.
+    for (const [tag, side] of [[tagR.current, 1], [tagL.current, -1]]) {
+      const on = Math.sign(x) === side;
+      tag.style.opacity = on ? p : 0;
+      tag.classList.toggle("locked", on && p >= 1);
+    }
     node.current.style.setProperty("--x", x / width);
     onSignal(Math.sign(x) * p);
     peek(p);
@@ -125,7 +135,7 @@ function SwipeCard({ entry, card, role, handle, nodeRef, peek, onLeave, onGone, 
     const [t0, x0] = d.samples.find(([t]) => e.timeStamp - t < 100) ?? [e.timeStamp, d.x];
     const v = (d.x - x0) / Math.max(e.timeStamp - t0, 1);
     const flick = Math.abs(v) > 0.5 && Math.abs(d.x) > 24 && Math.sign(v) === Math.sign(d.x);
-    if (e.type === "pointerup" && (Math.abs(d.x) > node.current.clientWidth * 0.28 || flick)) {
+    if (e.type === "pointerup" && (Math.abs(d.x) > node.current.clientWidth * LOCK || flick)) {
       fly(Math.sign(d.x), v);
       return;
     }
@@ -134,7 +144,8 @@ function SwipeCard({ entry, card, role, handle, nodeRef, peek, onLeave, onGone, 
     d.x = 0;
     paint();
     if (!calm()) {
-      node.current.animate([{ transform: from }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.2,1.25,.4,1)" });
+      // Gesture spring (--spring-snap), only here.
+      node.current.animate([{ transform: from }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.34,1.56,.64,1)" });
     }
   };
   // A drag that starts on a link must not open it.
@@ -146,6 +157,8 @@ function SwipeCard({ entry, card, role, handle, nodeRef, peek, onLeave, onGone, 
     <div ref={node} className={`card ${role}`} inert={role !== "top"} onPointerDown={onPointerDown} onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture}>
       <CardFace card={card} />
+      <span ref={tagR} className="tag r" aria-hidden="true"><Icon name="yes" />多看到</span>
+      <span ref={tagL} className="tag l" aria-hidden="true"><Icon name="no" />略過</span>
     </div>
   );
 }

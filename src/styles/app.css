@@ -1,5 +1,6 @@
 /* Layout: one full-screen deck; views slide over it. One light look; text on color keeps dark ink. */
-:root{color-scheme:light;--bg:#f6f5f4;--ink:#1c1c1e;--quiet:#5f5f66;--focus:#0062cc;--lap:max(0px,12px - env(safe-area-inset-top));font:17px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg)}
+:root{--motion-press:100ms;--motion-fast:140ms;--motion-base:220ms;--motion-slow:320ms;--ease-out:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);--spring-snap:cubic-bezier(.34,1.56,.64,1);
+color-scheme:light;--bg:#f6f5f4;--ink:#1c1c1e;--quiet:#5f5f66;--focus:#0062cc;--lap:max(0px,12px - env(safe-area-inset-top));font:17px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}
 html,body,#root{height:100%}
 body,p,h2{margin:0}
@@ -56,13 +57,16 @@ button:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){.yes,.no{transform:none!important}.mk .f{transform:rotate(13deg)}.row3 button:active:not(:disabled){scale:1}.settle *{transition:none!important}}
 @media (min-width:520px){.light{-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}}
 
-/* Clear glass: the rim and the shade give it body. In the lists any card can scroll below, so it is a little denser there. */
+/* Glass: the CraftOS B recipe material (tab bar), on floating controls only, never on content or on other glass.
+   In the lists any card can scroll below, so it is denser there and the icon stays readable over any thumbnail. */
 .glass{position:relative;border-radius:50%;display:grid;place-items:center;color:#1c1c1e;isolation:isolate;
-background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 45%,rgba(255,255,255,.2));
--webkit-backdrop-filter:blur(5px) saturate(190%) brightness(1.05);backdrop-filter:blur(5px) saturate(190%) brightness(1.05);
-box-shadow:inset 1.2px 1.2px .6px rgba(255,255,255,.95),inset -1.2px -1.2px .6px rgba(255,255,255,.6),inset 0 0 0 .5px rgba(255,255,255,.55),inset 5px 8px 14px -10px rgba(20,24,32,.28),inset -4px -7px 12px -8px rgba(255,255,255,.45),0 0 0 .5px rgba(20,24,32,.1),0 10px 20px -10px rgba(20,24,32,.45)}
-.view .glass{background:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.34) 45%,rgba(255,255,255,.44));-webkit-backdrop-filter:blur(5px) saturate(210%) brightness(1.1);backdrop-filter:blur(5px) saturate(210%) brightness(1.1)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.view .glass{background:rgba(255,255,255,.86)}}
+background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.025)),rgba(235,241,248,.15);
+-webkit-backdrop-filter:blur(18px) saturate(175%) brightness(1.05) contrast(1.03);backdrop-filter:blur(18px) saturate(175%) brightness(1.05) contrast(1.03);
+border:.5px solid rgba(255,255,255,.4);
+box-shadow:inset 0 .5px 0 rgba(255,255,255,.76),inset 0 0 0 .5px rgba(255,255,255,.2),0 0 0 .5px rgba(60,60,67,.1),0 14px 30px -18px rgba(20,24,32,.46)}
+.glass::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 42%)}
+.view .glass{background:linear-gradient(155deg,rgba(255,255,255,.5),rgba(255,255,255,.3)),rgba(235,241,248,.3)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.view .glass{background:rgba(255,255,255,.84)}}
 
 /* Views. The list runs under the header, so the header glass has something to transmit. */
 .view{position:absolute;z-index:20;inset:env(safe-area-inset-top) 0 0;outline:0;animation:rise 220ms cubic-bezier(.22,1,.36,1);background:linear-gradient(var(--bg) var(--lap),var(--wash) calc(37px + var(--lap)),var(--bg) 241px);overflow:hidden;display:flex;flex-direction:column}
@@ -147,7 +151,6 @@ box-shadow:inset 1.2px 1.2px .6px rgba(255,255,255,.95),inset -1.2px -1.2px .6px
 .sheet p{font-size:17px;font-weight:600;text-align:center;margin-bottom:8px}
 .sheet button{min-height:50px;border-radius:25px;background:rgba(118,118,128,.12);font-weight:600}
 .sheet .go{background:#b3261e;color:#fff}
-.toast{position:absolute;z-index:35;left:50%;top:14px;transform:translateX(-50%);padding:9px 18px;border-radius:20px;background:#1c1c1e;color:#fff;font-weight:600;white-space:nowrap}
 .err{color:#b3261e}
 .primary{min-height:50px;width:100%;border-radius:25px;background:#1c1c1e;color:#fff;font-weight:600}
 .primary:disabled{background:#8a8a8e}
@@ -158,7 +161,6 @@ box-shadow:inset 1.2px 1.2px .6px rgba(255,255,255,.95),inset -1.2px -1.2px .6px
 .deck{isolation:isolate}
 .btn{min-height:50px;padding:0 26px;border-radius:25px;background:#1c1c1e;color:#fff;font-weight:600}
 .glass:disabled{opacity:.45}
-.toast{top:calc(env(safe-area-inset-top) + 14px)}
 
 .round.danger{color:#8c1d18}
 a.glass{text-decoration:none}
@@ -198,3 +200,50 @@ a.glass{text-decoration:none}
 .codebox button{position:absolute;right:6px;top:6px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(#0f7f76,#086560)}
 .codebox button:disabled .icon{animation:pulse 600ms infinite alternate}
 .over .err{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-size:15px}
+
+/* Motion (CraftOS motion draft, 2026-12-12). Only transform and opacity move. */
+/* Swipe label: solid, because the card is content and glass never sits on content. */
+.tag{position:absolute;z-index:2;top:18px;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 0 0 .5px rgba(20,24,32,.12),0 6px 14px -8px rgba(20,24,32,.4);font-size:16px;font-weight:600;opacity:0;pointer-events:none;transform:scale(.92);transition:transform var(--motion-fast) var(--ease-out)}
+.tag .icon{width:19px;height:19px;stroke-width:1.9}
+.tag.r{left:18px;color:#a8300c}.tag.l{right:18px;color:#3d4a63}
+.tag.r path{fill:#a8300c;fill-opacity:0;transition:fill-opacity var(--motion-fast)}
+.tag.locked{transform:none}.tag.r.locked path{fill-opacity:1}
+/* A button that holds its state: every label is laid out, only one shows, so the width stays. */
+.state{display:inline-grid;overflow:hidden}
+.state>span{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.state>.off{visibility:hidden}
+.state .icon{width:18px;height:18px;stroke-width:2.2}
+.state>.new{animation:stateIn var(--motion-base) var(--ease-out)}
+.act[data-state=busy],.act[data-state=done],.primary[data-state=busy],.primary[data-state=done]{background:var(--ink);color:#fff}
+.dots{display:inline-flex;gap:3px;margin-left:1px}.dots i{width:4px;height:4px;border-radius:2px;background:currentColor;animation:dot 900ms infinite}
+.dots i:nth-child(2){animation-delay:150ms}.dots i:nth-child(3){animation-delay:300ms}
+@keyframes stateIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes dot{50%{opacity:.25}}
+/* Icon swap: unrelated shapes scale and fade; the sort arrow is one shape that turns. */
+.swap{display:grid}.swap>svg{grid-area:1/1}
+.swap .gone{animation:iconOut var(--motion-fast) var(--ease-in) forwards}
+.swap .new{animation:iconIn var(--motion-base) var(--ease-out)}
+.turn{transition:transform var(--motion-base) var(--ease-out)}.turn.up{transform:rotate(180deg)}
+@keyframes iconOut{to{opacity:0;transform:scale(.5)}}
+@keyframes iconIn{from{opacity:0;transform:scale(.5)}}
+/* A removed tile leaves before the gap closes; the empty state enters last. */
+.tile.out{animation:tileOut var(--motion-fast) var(--ease-in) forwards;pointer-events:none}
+@keyframes tileOut{to{opacity:0;transform:scale(.94)}}
+.notice{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:0 32px calc(var(--safe) + 90px);animation:emptyIn var(--motion-base) var(--ease-out) both}
+.notice-title{font-size:20px;font-weight:600}
+@keyframes emptyIn{from{opacity:0;transform:translateY(12px)}}
+/* Toast: above the three buttons, never over them. 220 ms in, 140 ms out. */
+.toasts{position:absolute;z-index:35;left:0;right:0;bottom:calc(var(--safe) + 96px);display:grid;justify-items:center;pointer-events:none}
+.toast{grid-area:1/1;display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:#1c1c1e;color:#fff;font-size:16px;font-weight:600;white-space:nowrap;animation:toastIn var(--motion-base) var(--ease-out)}
+.toast.out{animation:toastOut var(--motion-fast) var(--ease-in) forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(6px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+/* Reduced motion: nothing moves; state changes stay, as short fades. */
+@media (prefers-reduced-motion:reduce){
+  .tag,.tag.locked,.turn.up{transition:none}.tag{transform:none}
+  .state>.new,.swap .new,.notice,.toast{animation:fadeIn var(--motion-base) linear}
+  .swap .gone,.tile.out,.toast.out{animation:fadeOut var(--motion-fast) linear forwards}
+  .dots i{animation:none}
+}

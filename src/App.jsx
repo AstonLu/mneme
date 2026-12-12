@@ -8,6 +8,7 @@ import Collection from "./pages/Collection";
 import { liftLaunch } from "./lib/launch";
 import Deck from "./pages/Deck";
 import SignIn from "./pages/SignIn";
+import Toast from "./components/Toast";
 
 const context = () => ({ now: Date.now(), random: Math.random });
 
@@ -16,7 +17,7 @@ export default function App() {
   const [adding, setAdding] = useState(false);
   const [status, setStatus] = useState("loading"); // loading | signedout | ready | error
   const [session, setSession] = useState(null);
-  const [message, setMessage] = useState("");
+  const [note, setNote] = useState(null); // { text, id }
   const current = useRef(null);
   const store = useRef(null);
   const run = useRef(0); // a newer load or a sign-out cancels an older load
@@ -34,7 +35,7 @@ export default function App() {
     setMe(null);
     setAdding(false);
     setView("deck");
-    setMessage("");
+    setNote(null);
     setStatus("signedout");
   }, [commit]);
 
@@ -80,11 +81,8 @@ export default function App() {
     load();
   };
 
-  useEffect(() => {
-    if (!message) return undefined;
-    const timer = setTimeout(() => setMessage(""), 2400);
-    return () => clearTimeout(timer);
-  }, [message]);
+  const say = useCallback((text) => setNote({ text, id: Date.now() }), []);
+  const quiet = useCallback(() => setNote(null), []);
 
   const handleSwipe = useCallback(async (direction) => {
     const { id } = current.current.top;
@@ -95,23 +93,23 @@ export default function App() {
     } catch (err) {
       console.error(err);
       if (err.status === 401) clear();
-      else setMessage("上一次滑卡沒有存到");
+      else say("上一次滑卡沒有存到");
     }
-  }, [commit, clear]);
+  }, [commit, clear, say]);
 
+  // The save button shows the result, so no toast repeats it.
   const handleAdd = async (draft) => {
     const card = await store.current.addCard(draft);
     commit(addToSession(current.current, card, context()));
+  };
+  const closeAdd = () => {
     setAdding(false);
     setView("deck");
-    setMessage("已加入");
   };
 
-  const handleDelete = async (card) => {
-    await store.current.deleteCard(card);
-    commit(removeFromSession(current.current, card.id, context()));
-    setMessage("已刪除");
-  };
+  // Delete on the server first; the card leaves the list only after its tile has faded out.
+  const handleDelete = (card) => store.current.deleteCard(card);
+  const dropCard = (card) => commit(removeFromSession(current.current, card.id, context()));
 
   const handleTemplate = async (card, template) => {
     const back = card.template;
@@ -124,7 +122,7 @@ export default function App() {
       if (current.current?.cards.find((c) => c.id === card.id)?.template === template) {
         commit(patchCard(current.current, card.id, { template: back }));
       }
-      setMessage("模板沒有存到");
+      say("模板沒有存到");
     }
   };
 
@@ -145,9 +143,9 @@ export default function App() {
       <Deck session={session} status={status} inert={view !== "deck" || adding} onSwipe={handleSwipe}
         onRetry={retry}
         onOpenAll={() => setView("collection")} onOpenAdd={() => setAdding(true)} />
-      {view === "collection" && <Collection inert={adding} cards={session.cards} onDelete={handleDelete} me={me} getPeople={getPeople} onSignOut={signOut} onAdd={() => setAdding(true)} onTemplate={handleTemplate} onAvatar={handleAvatar} onClose={closeView} />}
-      {adding && <AddCard onSave={handleAdd} onClose={() => setAdding(false)} />}
-      {message && <p className="toast" role="status">{message}</p>}
+      {view === "collection" && <Collection inert={adding} cards={session.cards} onDelete={handleDelete} onDrop={dropCard} me={me} getPeople={getPeople} onSignOut={signOut} onAdd={() => setAdding(true)} onTemplate={handleTemplate} onAvatar={handleAvatar} onClose={closeView} />}
+      {adding && <AddCard onSave={handleAdd} onDone={closeAdd} onClose={() => setAdding(false)} />}
+      <Toast note={note} onDone={quiet} />
     </div>
   );
 }

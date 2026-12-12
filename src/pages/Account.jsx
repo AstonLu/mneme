@@ -1,26 +1,32 @@
 import { useEffect, useState } from "react";
 import Avatar from "../components/Avatar";
 import Confirm from "../components/Confirm";
+import StateButton from "../components/StateButton";
+import { pause } from "../lib/hold";
 import Glass, { Icon } from "../components/Glass";
 import View from "../components/View";
 import { AVATARS } from "../domain/avatars";
 
 function AvatarPicker({ me, onSave, onClose }) {
   const [chosen, setChosen] = useState(me.avatar);
-  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState("idle"); // idle | busy | done
   const [failed, setFailed] = useState(false);
+  const busy = state !== "idle";
   const save = async () => {
     if (!chosen || chosen === me.avatar) { onClose(); return; }
-    setBusy(true);
+    setState("busy");
     setFailed(false);
     try {
       await onSave(chosen);
-      onClose();
     } catch (err) {
       console.error(err);
       setFailed(true);
-      setBusy(false);
+      setState("idle");
+      return;
     }
+    setState("done");
+    await pause();
+    onClose();
   };
   return (
     <View className="scrim" label="選頭像" onClose={busy ? undefined : onClose}
@@ -33,7 +39,7 @@ function AvatarPicker({ me, onSave, onClose }) {
           ))}
         </div>
         {failed && <p className="err" role="alert">頭像沒有存到，請再試一次</p>}
-        <button type="button" className="primary" data-focus disabled={busy} onClick={save}>{busy ? "儲存中" : "完成"}</button>
+        <StateButton className="primary" data-focus state={state} idle="完成" busy="儲存中" done="已儲存" onClick={save} />
       </div>
     </View>
   );
@@ -44,6 +50,7 @@ export default function Account({ me, getPeople, onAvatar, onSignOut, onClose })
   const [list, setList] = useState(null); // null while loading
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState("idle"); // idle | busy | done
   const [asking, setAsking] = useState(null); // "leave" | "avatar" | a person to remove
 
   useEffect(() => {
@@ -68,14 +75,18 @@ export default function Account({ me, getPeople, onAvatar, onSignOut, onClose })
       setBusy(false);
     }
   };
-  const add = (e) => {
+  const add = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
-    attempt(async () => {
-      const person = await getPeople().add(new FormData(form).get("code"));
-      setList((l) => [...l, person]);
-      form.reset();
-    }, "沒有加入，請再試一次");
+    setAdding("busy");
+    let person = null;
+    await attempt(async () => { person = await getPeople().add(new FormData(form).get("code")); }, "沒有加入，請再試一次");
+    if (!person) { setAdding("idle"); return; }
+    setList((l) => [...l, person]);
+    setAdding("done");
+    await pause();
+    form.reset();
+    setAdding("idle");
   };
   const toggle = (person) => attempt(async () => {
     await getPeople().setCanDelete(person.id, !person.canDelete);
@@ -111,7 +122,7 @@ export default function Account({ me, getPeople, onAvatar, onSignOut, onClose })
                     <input name="code" aria-label="新成員的 code" placeholder="新成員的 code" maxLength="40" autoComplete="off"
                       autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
                   </label>
-                  <button type="submit" className="act" disabled={busy}>加入</button>
+                  <StateButton type="submit" className="act" disabled={busy} state={adding} idle="加入" busy="加入中" done="已加入" />
                 </form>
               )}
               {!list && !error && <p>讀取中</p>}
@@ -121,9 +132,9 @@ export default function Account({ me, getPeople, onAvatar, onSignOut, onClose })
         </div>
       </View>
       {asking === "avatar" && <AvatarPicker me={me} onSave={onAvatar} onClose={() => setAsking(null)} />}
-      {asking === "leave" && <Confirm title="要登出嗎？" action="登出" keep="取消" onConfirm={onSignOut} onClose={() => setAsking(null)} />}
+      {asking === "leave" && <Confirm title="要登出嗎？" action="登出" busy="登出中" keep="取消" onConfirm={onSignOut} onClose={() => setAsking(null)} />}
       {asking?.id && (
-        <Confirm title={`移除 ${asking.code}？滑卡紀錄會一起刪除`} action="移除" keep="保留" onClose={() => setAsking(null)}
+        <Confirm title={`移除 ${asking.code}？滑卡紀錄會一起刪除`} action="移除" busy="移除中" keep="保留" onClose={() => setAsking(null)}
           onConfirm={async () => {
             await getPeople().remove(asking.id);
             setList((l) => l.filter((p) => p.id !== asking.id));
