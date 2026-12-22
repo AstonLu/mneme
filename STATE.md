@@ -64,8 +64,6 @@ Last verified at: 2026-12-22
 
 ## Next actions
 
-- 不用 Mac 的上架：`.github/workflows/deploy.yml`（手動觸發，只跑 main）。Aston 在 Cloudflare 建一把 API token，連同帳號 ID 存成 repo secret 後就能用；在那之前仍用 Mac 的 `npm run deploy`。
-
 - 在實體 iPhone 上看一次（Safari 與主畫面模式）：八種卡片樣式的排版與斷行、玻璃按鈕、加卡時的鍵盤、微互動。目前只在 Chromium 看過。
 
-已完成、從清單移除（2026-12-22 對照 git）：`three-buttons` 已在 2026-11-24 以 PR #2 合併進 main 並上線，GitHub 上的 `three-buttons` 分支沒有 main 以外的 commit（Mac 上是否還有沒推的本機 commit，雲端看不到）；`card-styles` 已在 2026-12-03 以 PR #5 合併，2026-12-04 由 Aston 部署，之後在 Chromium 量過斷行與樣式（見 Verification），剩下的只有上面的 iPhone 檢查。
+已完成、從清單移除（2026-12-22 對照 git）：不用 Mac 的上架已可用，`.github/workflows/deploy.yml` 在 2026-12-22 04:16 UTC 執行成功（b218d68，唯一一次），之後上架從 GitHub 手動觸發；`three-buttons` 已在 2026-11-24 以 PR #2 合併進 main 並上線，GitHub 上的 `three-buttons` 分支沒有 main 以外的 commit（Mac 上是否還有沒推的本機 commit，雲端看不到）；`card-styles` 已在 2026-12-03 以 PR #5 合併，2026-12-04 由 Aston 部署，之後在 Chromium 量過斷行與樣式（見 Verification），剩下的只有上面的 iPhone 檢查。
