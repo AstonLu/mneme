@@ -2,8 +2,8 @@
 
 Status: active
 Tier: Maintained Product
-Last verified ref: 46470cb
-Last verified at: 2026-12-12
+Last verified ref: 15b16bc
+Last verified at: 2026-12-22
 
 ## Current capability
 
@@ -23,6 +23,7 @@ Last verified at: 2026-12-12
 
 ## Verification
 
+- 2026-12-22, main at 15b16bc (PR #15, dev tools updated), cloud session: `./verify` passed (lint, 34 tests, build). Worker bundle from `wrangler deploy --dry-run` is byte-identical to the one built from the previous main. Not deployed (dev tools only). No browser in this session.
 - 2026-11-24, local: `./verify` passed (lint, 16 tests, build; sample cards absent from the production bundle).
 - Demo mode in the built-in browser, 393 px, scripted pointer events: mouse and touch drags, flick, slow short drag, vertical drag, edge start, cancel, resize during a drag, 10 fast swipes in a row, arrow keys. All as designed.
 - Same setup: sort, detail, delete to empty, one card left, unreadable image, image and text move and pinch, bad link, discard, preview, add, long text. Layout seen at 320, 393, and 1440 px. Read error seen against real Firestore (read only).
@@ -63,7 +64,6 @@ Last verified at: 2026-12-12
 
 ## Next actions
 
-- Check `card-styles` in a browser at 320 and 393 px, then on the iPhone, before merging.
+- 在實體 iPhone 上看一次（Safari 與主畫面模式）：八種卡片樣式的排版與斷行、玻璃按鈕、加卡時的鍵盤、微互動。目前只在 Chromium 看過。
 
-- Merge `three-buttons` to main (local commits, not pushed).
-- Check the app on a physical iPhone.
+已完成、從清單移除（2026-12-22 對照 git）：`three-buttons` 已在 2026-11-24 以 PR #2 合併進 main 並上線，GitHub 上的 `three-buttons` 分支沒有 main 以外的 commit（Mac 上是否還有沒推的本機 commit，雲端看不到）；`card-styles` 已在 2026-12-03 以 PR #5 合併，2026-12-04 由 Aston 部署，之後在 Chromium 量過斷行與樣式（見 Verification），剩下的只有上面的 iPhone 檢查。
