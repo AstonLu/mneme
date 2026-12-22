@@ -58,7 +58,7 @@ Last verified at: 2026-12-12
 - A short code can be guessed, and there is no try limit. Accepted by Aston on 2026-11-24.
 - Free plan limits (Cloudflare docs, 2026-11-24): 100,000 Worker requests a day, KV 1 GB and 1,000 writes a day, D1 500 MB per database. Over the limit, calls fail; nothing is charged. 10 ms CPU per request was not measured on Cloudflare.
 - Old cards: 2 of 4 moved on 2026-11-24 (text, with the owner's counts; read back from D1). The other 2 have images; Firebase Storage returns 402 because the project's billing account is closed. Aston decided on 2026-11-24 not to move them. Backup of all 4 documents: `~/Documents/nudge-backup/` (outside the repo).
-- `npm audit --omit=dev`: 0. Development tools: 11 (8 high), not updated.
+- `npm audit`: 0，含開發工具（2026-12-22 更新 package-lock：vite 8.0.3 → 8.4.5、wrangler 4.167.0 → 4.176.2、ws、zod 等；執行期套件版本不變，Worker 打包結果逐字相同）。只動開發工具，正式站不需重新部署。
 - Light look only. There is no dark mode.
 
 ## Next actions
