@@ -59,11 +59,12 @@ Last verified at: 2026-12-22
 - A short code can be guessed, and there is no try limit. Accepted by Aston on 2026-11-24.
 - Free plan limits (Cloudflare docs, 2026-11-24): 100,000 Worker requests a day, KV 1 GB and 1,000 writes a day, D1 500 MB per database. Over the limit, calls fail; nothing is charged. 10 ms CPU per request was not measured on Cloudflare.
 - Old cards: 2 of 4 moved on 2026-11-24 (text, with the owner's counts; read back from D1). The other 2 have images; Firebase Storage returns 402 because the project's billing account is closed. Aston decided on 2026-11-24 not to move them. Backup of all 4 documents: `~/Documents/nudge-backup/` (outside the repo).
-- `npm audit`: 0，含開發工具（2026-12-22 更新 package-lock：vite 8.0.3 → 8.4.5、wrangler 4.167.0 → 4.176.2、ws、zod 等；執行期套件版本不變，Worker 打包結果逐字相同）。只動開發工具，正式站不需重新部署。
+- `npm audit`：4 high，0 critical（2026-12-24 對 0ddac77 的 package-lock 實測，不含開發工具也是 4）。都是同一條：budoux 0.10.5 → linkedom 0.18.15 → htmlparser2 10.1.0 → domutils 3.2.2，domutils 處理深層巢狀文件會過慢或堆疊溢位，htmlparser2 10.1.0 允許的版本範圍內沒有修補版；2026-12-23 的 Dependabot 更新失敗（run 51221717740）。程式只用 budoux 的斷詞（`Parser`、`zhHantModel`），budoux 給瀏覽器的版本不載入 linkedom；正式站的打包結果沒有逐檔檢查。尚未修。2026-12-22 更新開發工具時（vite 8.4.5、wrangler 4.176.2 等，PR #15）曾是 0。
 - Light look only. There is no dark mode.
 
 ## Next actions
 
+- 處理 `npm audit` 的 4 個 high（見 Known issues / risks）。
 - 在實體 iPhone 上看一次（Safari 與主畫面模式）：八種卡片樣式的排版與斷行、玻璃按鈕、加卡時的鍵盤、微互動。目前只在 Chromium 看過。
 
 已完成、從清單移除（2026-12-22 對照 git）：不用 Mac 的上架已可用，`.github/workflows/deploy.yml` 在 2026-12-22 04:16 UTC 執行成功（b218d68，唯一一次），之後上架從 GitHub 手動觸發；`three-buttons` 已在 2026-11-24 以 PR #2 合併進 main 並上線，GitHub 上的 `three-buttons` 分支沒有 main 以外的 commit（Mac 上是否還有沒推的本機 commit，雲端看不到）；`card-styles` 已在 2026-12-03 以 PR #5 合併，2026-12-04 由 Aston 部署，之後在 Chromium 量過斷行與樣式（見 Verification），剩下的只有上面的 iPhone 檢查。
