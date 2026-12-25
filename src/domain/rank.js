@@ -24,7 +24,7 @@ export function recordSwipe(card, direction, now) {
   const { like, skip } = faded(card, now);
   const liked = direction === "right";
   return {
-    likes: (card.likes || 0) + (liked ? 0 : 1),
+    likes: (card.likes || 0) + (liked ? 1 : 0),
     skips: (card.skips || 0) + (liked ? 0 : 1),
     likeScore: like + (liked ? 1 : 0),
     skipScore: skip + (liked ? 0 : 1),
