@@ -11,4 +11,6 @@ Swipe what matters
 | `npm run deploy` | 驗證後上架到 Cloudflare |
 | `./verify` | lint、單元測試、production build |
 
+每個 PR 會在 GitHub 自動跑 `./verify`，紅燈就不要合併。
+
 不用 Mac 也能上架：GitHub 的 Actions 分頁選 Deploy，按 Run workflow（只在 main 執行）。要先在 repo 設好兩個 secret：`CLOUDFLARE_API_TOKEN`（帳號的 Workers Scripts、D1、Workers KV 編輯權限）與 `CLOUDFLARE_ACCOUNT_ID`。有新的 D1 migration 時勾選 migrate。
